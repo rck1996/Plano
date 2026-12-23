@@ -77,7 +77,7 @@ The language follows the README, English or Spanish. To choose, add `--lang en` 
 
 ## Development
 
-It has no dependencies. `npm test` builds `dist/plano.mjs` and runs the tests. Commit `dist/` too, because that is what gets installed.
+It has no dependencies. `npm test` builds `dist/plano.mjs` and runs the tests; `npm run mapa` updates [the map of Plano itself](ARQUITECTURA.md), in Spanish. Commit `dist/` too, because that is what gets installed.
 
 ## Status
 

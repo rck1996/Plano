@@ -16,3 +16,5 @@ jobs:
       - run: npm test
       - name: dist está al día
         run: git diff --exit-code -- dist
+      - name: El mapa está al día
+        run: node dist/plano.mjs revisar

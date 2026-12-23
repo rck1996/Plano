@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano</title>
+<meta name="description" content="Plano: documentación y diagramas en un mismo archivo de texto. Escribe, dibuja y comparte contexto con una IA.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=DM+Mono&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e5,#041026);--card:light-dark(#fffdf7,#0b1c3d);--ink:light-dark(#14161a,#f1ecdd);--mut:light-dark(#5d5a52,#a9b3c8);--line:light-dark(#c9c1b0,#2a3d63);--grid:light-dark(#e8e0d0,#0c1d3f);--ac:light-dark(#bf370b,#8aabf3);--on:light-dark(#ffffff,#041026);--soft:light-dark(#f8dccb,#1b3465)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,.logo{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:400;line-height:1.08}
+button,select,input{font:500 15px/1.2 "DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:2px;min-height:44px;padding:0 13px}
+input,select{font-size:16px}button{cursor:pointer;white-space:nowrap}button:hover{border-color:var(--ink)}
+button.p,button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.logo{font-size:32px;margin:0 8px 0 0}
+#docs{flex:1 1 150px;max-width:340px}
+.tabs{display:flex}.tabs button{flex:1}
+@media(min-width:820px){.tabs{display:none}}
+@media(max-width:819px){#docs{flex:1 1 120px;max-width:none}.tabs{order:7;flex:1 1 180px}.tabs button{padding:0 6px}#undo,#redo,#man{order:8}#man span{display:none}.logo{font-size:28px;margin-right:0}header{padding-block:8px}}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+section{display:flex;flex-direction:column;min-height:0}
+#src{border-right:1px solid var(--line);background:var(--card)}
+.sc{flex:1;overflow:auto;min-height:0}
+.ed{display:grid;min-height:100%}
+.ed>*{grid-area:1/1;margin:0;padding:20px 18px 80px;border:0;font:16px/1.65 "DM Mono",ui-monospace,monospace;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:2}
+#hl{color:var(--ink)}#hl .k{color:var(--ac)}#hl .d{color:var(--mut)}#hl .on{background:var(--soft)}
+#ta{background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;outline:0;width:100%;height:100%;border-radius:0}
+.hint{margin:0;padding:10px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.hint code{font:14px "DM Mono",monospace;color:var(--ink)}
+#page{max-width:820px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(16px,4vw,44px) 60px}
+#page h1{font-size:clamp(36px,5vw,52px);margin:0 0 14px}#page h2{font-size:30px;margin:34px 0 8px}#page h3{font-size:23px;margin:24px 0 6px}
+#page p,#page ul{margin:0 0 14px;max-width:66ch}#page ul{padding-left:22px}#page li.t{list-style:none;margin-left:-22px}
+#page li label{display:flex;gap:10px;align-items:center;min-height:40px}#page li input{min-height:0;width:20px;height:20px;accent-color:var(--ac);flex:none}
+#page blockquote{margin:0 0 14px;padding:12px 16px;background:var(--soft)}
+#page pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);padding:12px}#page code{font-family:"DM Mono",monospace;font-size:.92em}
+#page a{color:var(--ac)}
+.ref{all:unset;cursor:pointer;color:var(--ac);font-weight:600;border-bottom:1.5px solid currentColor}
+.ref.on{background:var(--soft)}.ref:focus-visible{outline:2px solid var(--ac)}.miss{color:var(--mut);border-bottom:1px dashed}
+figure{margin:22px 0 26px;border:1px solid var(--line);overflow-x:auto;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+figure svg{display:block;margin:auto;user-select:none;-webkit-user-select:none}
+.n{cursor:grab;outline:0}.n.sel{touch-action:none}.n:focus-visible .s{stroke:var(--ac);stroke-width:3}
+.err{margin:-14px 0 24px;padding:10px 14px;background:var(--soft);font-size:15px}
+#bar{border-top:1px solid var(--line);background:var(--card);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar button{background:var(--bg)}#bar button.p,#bar button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+#add,#ins,#im{display:flex;gap:8px;overflow-x:auto;width:100%;align-items:center;padding:2px}#add>*,#ins>*,#im>*{flex:none}
+#ins #name{flex:1 0 150px;max-width:280px}
+#wk{display:flex;gap:8px}#inf{width:100%}#msg.big{font-size:17px;color:var(--ink)}#msg{margin:0;font-size:14px;color:var(--mut);line-height:1.35;width:100%}
+@media(max-width:819px){main{grid-template-columns:minmax(0,1fr)}body[data-v=doc] #src,body[data-v=src] #doc{display:none}#src{border:0}#bar{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}.dh h2{font-size:32px;margin:0}
+.dt{display:flex;gap:0;padding:0 18px}.dt button{flex:1;padding:0 6px}
+.dv{padding:18px;display:grid;gap:12px}.dv p{margin:0;font-size:15px;line-height:1.45}.dv label{font-weight:600;font-size:15px;display:grid;gap:6px}
+.dv textarea{font:16px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:2px;padding:10px 12px;width:100%;resize:vertical}
+.dv .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400}.dv .ck input{min-height:0;width:20px;height:20px;accent-color:var(--ac)}
+.tp{display:grid;gap:10px}.tp button{white-space:normal;text-align:left;padding:12px 14px;line-height:1.4;font-weight:400}.tp b{display:block;font-size:17px}
+.rs{padding:12px 14px;background:var(--soft)}.fl{display:flex;flex-wrap:wrap;gap:8px}
+
+#bpd{width:min(1680px,calc(100vw - 24px));height:calc(100dvh - 24px)}#bpd[open]{display:flex;flex-direction:column}#bpd .dh{flex-wrap:wrap;gap:8px;padding-bottom:12px}
+#bp-v{flex:1;min-height:0;overflow:auto;background:#0a2f9e}#bp-v svg{display:block;width:max(100%,1200px);height:auto}#bp-v.fit svg{width:100%}
+#page .bp{padding:0;overflow:hidden}.bp button{display:block;width:100%;padding:0;border:0;min-height:0;background:none;cursor:zoom-in}.bp svg{display:block;width:100%;height:auto}
+</style></head><body>
+<header>
+<h1 class="logo">Plano</h1>
+<select id="docs" aria-label="Documento abierto"></select>
+<button id="new">Nuevo</button>
+<button id="undo" aria-label="Deshacer">↶</button><button id="redo" aria-label="Rehacer">↷</button>
+<button id="man" aria-label="Abrir el manual"><b>?</b><span> Manual</span></button>
+<button id="lang">EN</button>
+<div class="tabs"><button id="t-doc" aria-pressed="true">Documento</button><button id="t-src" aria-pressed="false">Texto</button></div>
+</header>
+<dialog id="dlg" aria-labelledby="dtt"><div class="dh"><h2 id="dtt">Nuevo documento</h2><button id="dx">Cerrar</button></div>
+<div class="dt"><button data-t="pasos">Con pasos</button><button data-t="plan">Plantilla</button><button data-t="ia">Con IA</button></div>
+<div class="dv" id="d-pasos"><label>¿Qué vas a explicar?<input id="p-t" placeholder="Cómo pedir vacaciones"></label><label>Un paso por línea<textarea id="p-l" rows="7" placeholder="Elegir las fechas&#10;Avisar al equipo&#10;¿Lo aprueban?&#10;Registrar los días"></textarea></label><p>Si una línea termina en “?”, se dibuja como decisión.</p><div class="fl"><button class="p" id="p-ok">Crear diagrama</button></div></div>
+<div class="dv" id="d-plan"><div class="tp" id="tpl"></div></div>
+<div class="dv" id="d-ia"><label>1. Dile qué quieres documentar<textarea id="a-q" rows="3" placeholder="Explica cómo funciona el inicio de sesión de mi app"></textarea></label><label class="ck"><input type="checkbox" id="a-e"><span>Mejorar el documento que tengo abierto</span></label><div class="fl"><button class="p" id="a-c">Copiar instrucciones</button></div><p>2. Pégalas en tu IA, junto al código o las notas que necesite.</p><label>3. Pega aquí su respuesta<textarea id="a-r" rows="6"></textarea></label><p class="rs" id="a-s" role="status" hidden></p><div class="fl"><button id="a-f" hidden>Copiar errores para la IA</button><button class="p" id="a-n" disabled>Crear documento</button><button id="a-x" hidden>Reemplazar el abierto</button></div></div>
+</dialog>
+<dialog id="bpd" aria-label="Blueprint"><div class="dh"><h2>Blueprint</h2><div class="fl"><button id="bp-z" aria-label="Ampliar o reducir">±</button><button id="bp-i">Copiar para IA</button><button id="bp-d" class="p">Descargar SVG</button><button id="bp-x">Cerrar</button></div></div><div id="bp-v" tabindex="0"></div></dialog>
+<main>
+<section id="src" aria-label="Texto">
+<div class="sc"><div class="ed"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" aria-label="Texto del documento" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+<p class="hint"><code>paso id "Nombre"</code> crea una pieza, <code>a -> b : texto</code> la conecta, <code>[[id]]</code> la cita y <code>grupo "Nombre" : a, b</code> las encierra.</p>
+</section>
+<section id="doc" aria-label="Documento">
+<div class="sc"><article id="page"></article></div>
+<div id="bar">
+<div id="im" hidden><button id="i-f">Hacia adelante</button><button id="i-b">Hacia atrás</button><button id="i-c">Copiar para IA</button><button id="i-x">Salir</button></div>
+<div id="wk" hidden><button id="w-b">Anterior</button><button id="w-n" class="p">Siguiente</button><button id="w-x">Salir</button></div>
+<div id="add"><button id="tour" class="p">Recorrer</button><button id="ai" class="p">Copiar para IA</button><button id="bp" class="p">Blueprint</button><button data-add="paso">+ Paso</button><button data-add="decision">+ Decisión</button><button data-add="dato">+ Dato</button><button data-add="persona">+ Persona</button><button data-add="nota">+ Nota</button><button id="tidy">Ordenar</button><button id="svg">Copiar SVG</button><button id="kill">Borrar documento</button></div>
+<div id="ins" hidden><input id="name" aria-label="Nombre de la pieza"><button id="deep" class="p">Ver detalle</button><button id="imp">Impacto</button><button id="next">Siguiente</button><button id="link">Conectar</button><select id="kind" aria-label="Tipo de pieza"><option value="paso">Paso<option value="decision">Decisión<option value="dato">Dato<option value="persona">Persona<option value="nota">Nota</select><button id="ai1">Copiar para IA</button><button id="del">Borrar</button><button id="close">Listo</button></div>
+<input id="inf" hidden aria-label="Qué hace esta pieza" placeholder="Qué hace, en una frase">
+<p id="msg" role="status"></p>
+</div>
+</section>
+</main>
+<script>window.PLANO_LANG='es';window.PLANO_DOC='ARQUITECTURA.md';window.PLANO_IA="# plano: mapa para IA\nEl mapa de tu proyecto, para personas y para IA. Plano lee el código, dibuja la arquitectura y la mantiene al día en cada commit.\nGenerado; no editar. Los números son los de las láminas. a>b: a pide o usa b.\n\n## Código (lámina A-01; archivos/líneas)\n1 raíz 1/33 = Arma dist/plano.mjs: un solo archivo con el script, el editor y el dibujo. Uso: node build.mjs\n2 src 4/600 = Lee el proyecto, detecta servicios, escribe el documento y dibuja las láminas\n3 src/editor 2/1005 = Editor web y visor interactivo\n4 test 1/111 = Pruebas de punta a punta en repositorios temporales\nusa: 3>2\n\n## Cuidado al cambiar\narchivo más largo: src/editor/plano.js (962)\n\n## Decisiones\nUn solo archivo, sin dependencias\n- Decisión: `dist/plano.mjs` incluye todo y se copia a cada proyecto.\n- Motivo: funciona sin instalar paquetes y sin internet.\nEl mapa sale del código, no de una IA\n- Decisión: los servicios se detectan con reglas.\n- Motivo: se actualiza en cada commit sin gastar tokens.\n- Costo: cada servicio nuevo que se quiera reconocer necesita su regla.\nLo escrito a mano manda\n- Decisión: los nombres, explicaciones y borrados de una persona se conservan al regenerar.\n\nMás detalle: `node .plano/plano.mjs ia \u003cnúmero o nombre>`, `contexto \"pregunta\"`, `impacto \u003carchivo>`.\n";window.PLANO_BP={"blueprint.svg":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 1000\" width=\"1600\" height=\"1000\" font-family=\"'DM Sans','Helvetica Neue',Arial,sans-serif\" fill=\"#ffffff\" role=\"img\" aria-label=\"Plano de arquitectura de plano\">\u003cdefs>\u003cpattern id=\"bg1\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" x=\"50\" y=\"50\">\u003cpath d=\"M28 0H0V28\" fill=\"none\" stroke=\"#fff\" stroke-width=\".6\" opacity=\".16\"/>\u003c/pattern>\u003cpattern id=\"bh\" width=\"9\" height=\"9\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\">\u003crect width=\"9\" height=\"9\" fill=\"#0c38b8\"/>\u003cpath d=\"M0 0V9\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".22\"/>\u003c/pattern>\u003cradialGradient id=\"bg2\">\u003cstop stop-color=\"#2b67e4\" stop-opacity=\".75\"/>\u003cstop offset=\"1\" stop-color=\"#2b67e4\" stop-opacity=\"0\"/>\u003c/radialGradient>\u003c/defs>\u003crect width=\"1600\" height=\"1000\" fill=\"#0a2f9e\"/>\u003cellipse cx=\"1180\" cy=\"240\" rx=\"620\" ry=\"280\" fill=\"url(#bg2)\"/>\u003cellipse cx=\"260\" cy=\"700\" rx=\"520\" ry=\"260\" fill=\"url(#bg2)\"/>\u003crect x=\"50\" y=\"50\" width=\"1500\" height=\"900\" fill=\"url(#bg1)\"/>\u003crect x=\"36\" y=\"36\" width=\"1528\" height=\"928\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/>\u003cpath d=\"M50 36v-14M50 964v14M64 36v-5M64 964v5M78 36v-5M78 964v5M92 36v-5M92 964v5M106 36v-5M106 964v5M120 36v-9M120 964v9M134 36v-5M134 964v5M148 36v-5M148 964v5M162 36v-5M162 964v5M176 36v-5M176 964v5M190 36v-14M190 964v14M204 36v-5M204 964v5M218 36v-5M218 964v5M232 36v-5M232 964v5M246 36v-5M246 964v5M260 36v-9M260 964v9M274 36v-5M274 964v5M288 36v-5M288 964v5M302 36v-5M302 964v5M316 36v-5M316 964v5M330 36v-14M330 964v14M344 36v-5M344 964v5M358 36v-5M358 964v5M372 36v-5M372 964v5M386 36v-5M386 964v5M400 36v-9M400 964v9M414 36v-5M414 964v5M428 36v-5M428 964v5M442 36v-5M442 964v5M456 36v-5M456 964v5M470 36v-14M470 964v14M484 36v-5M484 964v5M498 36v-5M498 964v5M512 36v-5M512 964v5M526 36v-5M526 964v5M540 36v-9M540 964v9M554 36v-5M554 964v5M568 36v-5M568 964v5M582 36v-5M582 964v5M596 36v-5M596 964v5M610 36v-14M610 964v14M624 36v-5M624 964v5M638 36v-5M638 964v5M652 36v-5M652 964v5M666 36v-5M666 964v5M680 36v-9M680 964v9M694 36v-5M694 964v5M708 36v-5M708 964v5M722 36v-5M722 964v5M736 36v-5M736 964v5M750 36v-14M750 964v14M764 36v-5M764 964v5M778 36v-5M778 964v5M792 36v-5M792 964v5M806 36v-5M806 964v5M820 36v-9M820 964v9M834 36v-5M834 964v5M848 36v-5M848 964v5M862 36v-5M862 964v5M876 36v-5M876 964v5M890 36v-14M890 964v14M904 36v-5M904 964v5M918 36v-5M918 964v5M932 36v-5M932 964v5M946 36v-5M946 964v5M960 36v-9M960 964v9M974 36v-5M974 964v5M988 36v-5M988 964v5M1002 36v-5M1002 964v5M1016 36v-5M1016 964v5M1030 36v-14M1030 964v14M1044 36v-5M1044 964v5M1058 36v-5M1058 964v5M1072 36v-5M1072 964v5M1086 36v-5M1086 964v5M1100 36v-9M1100 964v9M1114 36v-5M1114 964v5M1128 36v-5M1128 964v5M1142 36v-5M1142 964v5M1156 36v-5M1156 964v5M1170 36v-14M1170 964v14M1184 36v-5M1184 964v5M1198 36v-5M1198 964v5M1212 36v-5M1212 964v5M1226 36v-5M1226 964v5M1240 36v-9M1240 964v9M1254 36v-5M1254 964v5M1268 36v-5M1268 964v5M1282 36v-5M1282 964v5M1296 36v-5M1296 964v5M1310 36v-14M1310 964v14M1324 36v-5M1324 964v5M1338 36v-5M1338 964v5M1352 36v-5M1352 964v5M1366 36v-5M1366 964v5M1380 36v-9M1380 964v9M1394 36v-5M1394 964v5M1408 36v-5M1408 964v5M1422 36v-5M1422 964v5M1436 36v-5M1436 964v5M1450 36v-14M1450 964v14M1464 36v-5M1464 964v5M1478 36v-5M1478 964v5M1492 36v-5M1492 964v5M1506 36v-5M1506 964v5M1520 36v-9M1520 964v9M1534 36v-5M1534 964v5M1548 36v-5M1548 964v5M36 50h-14M1564 50h14M36 64h-5M1564 64h5M36 78h-5M1564 78h5M36 92h-5M1564 92h5M36 106h-5M1564 106h5M36 120h-9M1564 120h9M36 134h-5M1564 134h5M36 148h-5M1564 148h5M36 162h-5M1564 162h5M36 176h-5M1564 176h5M36 190h-14M1564 190h14M36 204h-5M1564 204h5M36 218h-5M1564 218h5M36 232h-5M1564 232h5M36 246h-5M1564 246h5M36 260h-9M1564 260h9M36 274h-5M1564 274h5M36 288h-5M1564 288h5M36 302h-5M1564 302h5M36 316h-5M1564 316h5M36 330h-14M1564 330h14M36 344h-5M1564 344h5M36 358h-5M1564 358h5M36 372h-5M1564 372h5M36 386h-5M1564 386h5M36 400h-9M1564 400h9M36 414h-5M1564 414h5M36 428h-5M1564 428h5M36 442h-5M1564 442h5M36 456h-5M1564 456h5M36 470h-14M1564 470h14M36 484h-5M1564 484h5M36 498h-5M1564 498h5M36 512h-5M1564 512h5M36 526h-5M1564 526h5M36 540h-9M1564 540h9M36 554h-5M1564 554h5M36 568h-5M1564 568h5M36 582h-5M1564 582h5M36 596h-5M1564 596h5M36 610h-14M1564 610h14M36 624h-5M1564 624h5M36 638h-5M1564 638h5M36 652h-5M1564 652h5M36 666h-5M1564 666h5M36 680h-9M1564 680h9M36 694h-5M1564 694h5M36 708h-5M1564 708h5M36 722h-5M1564 722h5M36 736h-5M1564 736h5M36 750h-14M1564 750h14M36 764h-5M1564 764h5M36 778h-5M1564 778h5M36 792h-5M1564 792h5M36 806h-5M1564 806h5M36 820h-9M1564 820h9M36 834h-5M1564 834h5M36 848h-5M1564 848h5M36 862h-5M1564 862h5M36 876h-5M1564 876h5M36 890h-14M1564 890h14M36 904h-5M1564 904h5M36 918h-5M1564 918h5M36 932h-5M1564 932h5M36 946h-5M1564 946h5\" stroke=\"#fff\" stroke-width=\"1\" opacity=\".7\"/>\u003ctext x=\"74\" y=\"96\" font-size=\"36\" font-weight=\"600\">plano\u003c/text>\u003ctext x=\"74\" y=\"126\" font-size=\"15\" opacity=\"0.9\">Plano de arquitectura. La flecha va de quien usa a lo que usa; el ancho indica cuánto código tiene.\u003c/text>\u003ctext x=\"74\" y=\"226\" font-size=\"19\" font-weight=\"600\">Nivel 1\u003c/text>\u003ctext x=\"74\" y=\"246\" font-size=\"13\" opacity=\"0.8\">entrada\u003c/text>\u003cpath d=\"M182 182V298M176 182H188M176 298H188\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1\" opacity=\".6\"/>\u003ctext x=\"74\" y=\"398\" font-size=\"19\" font-weight=\"600\">Nivel 2\u003c/text>\u003ctext x=\"74\" y=\"418\" font-size=\"13\" opacity=\"0.8\">base\u003c/text>\u003cpath d=\"M182 354V470M176 354H188M176 470H188\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1\" opacity=\".6\"/>\u003cpath d=\"M867 298V326H867V354\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003cpath d=\"M867 352l-5 -10h10z\" fill=\"#ffffff\"/>\u003crect x=\"642\" y=\"182\" width=\"450\" height=\"116\" rx=\"0\" fill=\"#0c38b8\" stroke=\"#ffffff\" stroke-width=\"3\"/>\u003crect x=\"647\" y=\"187\" width=\"440\" height=\"106\" rx=\"0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".7\"/>\u003ccircle cx=\"666\" cy=\"207\" r=\"12\" fill=\"#ffffff\"/>\u003ctext x=\"666\" y=\"212\" font-size=\"13.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0a2f9e\">3\u003c/text>\u003ctext x=\"685\" y=\"213\" font-size=\"17\" font-weight=\"600\">src / editor\u003c/text>\u003ctext x=\"657\" y=\"236\" font-size=\"12.5\" opacity=\"0.88\">Editor web y visor interactivo\u003c/text>\u003cpath d=\"M656 281H781.36M952.64 281H1078M656 276V286M1078 276V286\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1\" opacity=\".8\"/>\u003ctext x=\"867\" y=\"285\" font-size=\"12\" text-anchor=\"middle\">2 archivos, 1.005 líneas\u003c/text>\u003crect x=\"672\" y=\"354\" width=\"390\" height=\"116\" rx=\"0\" fill=\"#0c38b8\" stroke=\"#ffffff\" stroke-width=\"3\"/>\u003crect x=\"677\" y=\"359\" width=\"380\" height=\"106\" rx=\"0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".7\"/>\u003ccircle cx=\"696\" cy=\"379\" r=\"12\" fill=\"#ffffff\"/>\u003ctext x=\"696\" y=\"384\" font-size=\"13.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0a2f9e\">2\u003c/text>\u003ctext x=\"715\" y=\"385\" font-size=\"17\" font-weight=\"600\">src\u003c/text>\u003ctext x=\"687\" y=\"408\" font-size=\"12.5\" opacity=\"0.88\">Lee el proyecto, detecta servicios, escribe el\u003c/text>\u003ctext x=\"687\" y=\"424\" font-size=\"12.5\" opacity=\"0.88\">documento y dibuja las láminas\u003c/text>\u003cpath d=\"M686 453H788.08M945.92 453H1048M686 448V458M1048 448V458\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1\" opacity=\".8\"/>\u003ctext x=\"867\" y=\"457\" font-size=\"12\" text-anchor=\"middle\">4 archivos, 600 líneas\u003c/text>\u003cpath d=\"M860 298h14\" stroke=\"#0a2f9e\" stroke-width=\"4\"/>\u003cpath d=\"M860 293v10M874 293v10\" stroke=\"#ffffff\" stroke-width=\"1.5\"/>\u003ctext x=\"74\" y=\"548\" font-size=\"19\" font-weight=\"600\">Anexos\u003c/text>\u003ctext x=\"74\" y=\"568\" font-size=\"13\" opacity=\"0.8\">sin nivel\u003c/text>\u003crect x=\"594\" y=\"504\" width=\"237\" height=\"116\" rx=\"0\" fill=\"#0c38b8\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-dasharray=\"9 5\"/>\u003crect x=\"599\" y=\"509\" width=\"227\" height=\"106\" rx=\"0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".7\"/>\u003ccircle cx=\"618\" cy=\"529\" r=\"12\" fill=\"#ffffff\"/>\u003ctext x=\"618\" y=\"534\" font-size=\"13.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0a2f9e\">1\u003c/text>\u003ctext x=\"637\" y=\"535\" font-size=\"17\" font-weight=\"600\">Raíz del proyecto\u003c/text>\u003ctext x=\"609\" y=\"558\" font-size=\"12.5\" opacity=\"0.88\">Arma dist/plano.mjs: un solo\u003c/text>\u003ctext x=\"609\" y=\"574\" font-size=\"12.5\" opacity=\"0.88\">archivo con el script, el…\u003c/text>\u003cpath d=\"M608 603H640.3M784.7 603H817M608 598V608M817 598V608\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1\" opacity=\".8\"/>\u003ctext x=\"712.5\" y=\"607\" font-size=\"12\" text-anchor=\"middle\">1 archivo, 33 líneas\u003c/text>\u003crect x=\"865\" y=\"504\" width=\"276\" height=\"116\" rx=\"0\" fill=\"#0c38b8\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-dasharray=\"9 5\"/>\u003crect x=\"870\" y=\"509\" width=\"266\" height=\"106\" rx=\"0\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".7\"/>\u003ccircle cx=\"889\" cy=\"529\" r=\"12\" fill=\"#ffffff\"/>\u003ctext x=\"889\" y=\"534\" font-size=\"13.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0a2f9e\">4\u003c/text>\u003ctext x=\"908\" y=\"535\" font-size=\"17\" font-weight=\"600\">test\u003c/text>\u003ctext x=\"880\" y=\"558\" font-size=\"12.5\" opacity=\"0.88\">Pruebas de punta a punta en\u003c/text>\u003ctext x=\"880\" y=\"574\" font-size=\"12.5\" opacity=\"0.88\">repositorios temporales\u003c/text>\u003cpath d=\"M879 603H927.44M1078.56 603H1127M879 598V608M1127 598V608\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1\" opacity=\".8\"/>\u003ctext x=\"1003\" y=\"607\" font-size=\"12\" text-anchor=\"middle\">1 archivo, 111 líneas\u003c/text>\u003ctext x=\"74\" y=\"674\" font-size=\"22\" font-weight=\"600\">Cuadro de piezas\u003c/text>\u003cpath d=\"M74 690H934\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".55\"/>\u003ctext x=\"78\" y=\"710\" font-size=\"13.5\" font-weight=\"700\">1\u003c/text>\u003ctext x=\"110\" y=\"710\" font-size=\"14\" font-weight=\"600\">Raíz del proyecto\u003c/text>\u003ctext x=\"364\" y=\"710\" font-size=\"13\" opacity=\"1\">Arma dist/plano.mjs: un solo archivo con el script, el editor y el dibujo.\u003c/text>\u003ctext x=\"364\" y=\"727\" font-size=\"13\" opacity=\"1\">Uso: node build.mjs\u003c/text>\u003cpath d=\"M74 737H934\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".55\"/>\u003ctext x=\"78\" y=\"757\" font-size=\"13.5\" font-weight=\"700\">2\u003c/text>\u003ctext x=\"110\" y=\"757\" font-size=\"14\" font-weight=\"600\">src\u003c/text>\u003ctext x=\"364\" y=\"757\" font-size=\"13\" opacity=\"1\">Lee el proyecto, detecta servicios, escribe el documento y dibuja las\u003c/text>\u003ctext x=\"364\" y=\"774\" font-size=\"13\" opacity=\"1\">láminas\u003c/text>\u003cpath d=\"M74 784H934\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".55\"/>\u003ctext x=\"78\" y=\"804\" font-size=\"13.5\" font-weight=\"700\">3\u003c/text>\u003ctext x=\"110\" y=\"804\" font-size=\"14\" font-weight=\"600\">src / editor\u003c/text>\u003ctext x=\"364\" y=\"804\" font-size=\"13\" opacity=\"1\">Editor web y visor interactivo\u003c/text>\u003cpath d=\"M74 814H934\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".55\"/>\u003ctext x=\"78\" y=\"834\" font-size=\"13.5\" font-weight=\"700\">4\u003c/text>\u003ctext x=\"110\" y=\"834\" font-size=\"14\" font-weight=\"600\">test\u003c/text>\u003ctext x=\"364\" y=\"834\" font-size=\"13\" opacity=\"1\">Pruebas de punta a punta en repositorios temporales\u003c/text>\u003cpath d=\"M74 844H934\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\".8\" opacity=\".55\"/>\u003ctext x=\"990\" y=\"674\" font-size=\"22\" font-weight=\"600\">Instalaciones\u003c/text>\u003ctext x=\"990\" y=\"701\" font-size=\"13.5\">GitHub Actions\u003c/text>\u003ctext x=\"990\" y=\"741\" font-size=\"22\" font-weight=\"600\">Observaciones\u003c/text>\u003ctext x=\"990\" y=\"768\" font-size=\"13.5\">El archivo más largo es plano.js, con 962 líneas.\u003c/text>\u003crect x=\"990\" y=\"808\" width=\"538\" height=\"126\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2.5\"/>\u003cpath d=\"M990 870H1528M1350 870V934\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.2\"/>\u003ctext x=\"1006\" y=\"849\" font-size=\"27\" font-weight=\"600\">plano\u003c/text>\u003ctext x=\"1006\" y=\"896\" font-size=\"13.5\">8 archivos, 1.749 líneas. JavaScript 98%,\u003c/text>\u003ctext x=\"1006\" y=\"915\" font-size=\"13.5\">HTML 2%\u003c/text>\u003ctext x=\"1366\" y=\"896\" font-size=\"13.5\" font-weight=\"600\">Lámina A-01\u003c/text>\u003ctext x=\"1366\" y=\"915\" font-size=\"13.5\">Hecho con Plano\u003c/text>\u003c/svg>"};window.PLANO_DOCS=["# Arquitectura de plano\n\nEl mapa de tu proyecto, para personas y para IA. Plano lee el código, dibuja la arquitectura y la mantiene al día en cada commit.\n\n## Mapa\n\n```plano\nflechas usa\npaso raiz \"Raíz del proyecto\"\ninfo raiz : Arma dist/plano.mjs: un solo archivo con el script, el editor y el dibujo. Uso: node build.mjs\npaso src \"src\"\ninfo src : Lee el proyecto, detecta servicios, escribe el documento y dibuja las láminas\npaso src-editor \"src / editor\"\ninfo src-editor : Editor web y visor interactivo\nnota test \"test\"\ninfo test : Pruebas de punta a punta en repositorios temporales\nsrc-editor -> src\ndetalle src : plano: src\n```\n\n> Mapa automático: 8 archivos y 2 conexiones. La flecha va de quien usa a lo que usa.\n\n![Blueprint](.plano/blueprint.svg)\n\n## Decisiones\n\n### Un solo archivo, sin dependencias\n\n- **Decisión:** `dist/plano.mjs` incluye todo y se copia a cada proyecto.\n- **Motivo:** funciona sin instalar paquetes y sin internet.\n\n### El mapa sale del código, no de una IA\n\n- **Decisión:** los servicios se detectan con reglas.\n- **Motivo:** se actualiza en cada commit sin gastar tokens.\n- **Costo:** cada servicio nuevo que se quiera reconocer necesita su regla.\n\n### Lo escrito a mano manda\n\n- **Decisión:** los nombres, explicaciones y borrados de una persona se conservan al regenerar.\n\n## Pendientes y riesgos\n\n- [ ] Unir varios repositorios en una sola lámina\n- [ ] Probar con un repositorio real de Azure Data Factory\n- [ ] Medir una tarea completa de IA con y sin la ficha\n- [ ] Definir la licencia\n- [ ] Publicar en npm\n","# plano: src\n\nLee el proyecto, detecta servicios, escribe el documento y dibuja las láminas\n\n```plano\nflechas usa\npaso src-blueprint-js \"blueprint.js\"\ninfo src-blueprint-js : Blueprint: dibuja la arquitectura como una lámina de planta. Devuelve un SVG.\npaso src-ia-js \"ia.js\"\ninfo src-ia-js : ---------- 3c. La gemela de la lámina, para una IA ----------\npaso src-plano-mjs \"plano.mjs\"\ninfo src-plano-mjs : Plano: genera y mantiene el mapa de un proyecto. Un solo archivo, sin dependencias. Node 18 o superior.\npaso src-servicios-js \"servicios.js\"\ninfo src-servicios-js : ---------- 3a. Servicios: qué corre, con qué habla y dónde guarda ----------\n\n```\n\n> 4 archivos en src.\n"];</script>
+<script>
+/* Blueprint: dibuja la arquitectura como una lámina de planta. Devuelve un SVG. */
+function blueprint(m,en){
+  const t=(a,b)=>en?b:a,X=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,en?',':'.');
+  const cw=(s,z)=>s.length*z*.56,fit=(s,w,z)=>{const n=Math.floor(w/(z*.56));return s.length>n?s.slice(0,Math.max(1,n-1)).trimEnd()+'…':s};
+  const lines=(s,w,z,k)=>{const o=[''];for(const q of String(s).split(/\s+/)){const c=(o[o.length-1]+' '+q).trim();if(cw(c,z)<=w)o[o.length-1]=c;else o.push(q)}if(o.length>k){o.length=k;o[k-1]=fit(o[k-1]+' '+'…'.repeat(60),w,z).replace(/[\s,…]+$/,'…')}return o.filter(Boolean).map(x=>fit(x,w,z))};
+  const T=(x,y,s,z,o={})=>`<text x="${x}" y="${y}" font-size="${z}"${o.a?` text-anchor="${o.a}"`:''}${o.w?` font-weight="${o.w}"`:''}${o.o?` opacity="${o.o}"`:''}${o.f?` fill="${o.f}"`:''}>${X(s)}</text>`;
+  const Z=m.zones,W=1600,H=Z?132:116,TK=m.edges.some(e=>e.t)?24:12,BG='#0a2f9e',INK='#ffffff',RED='#ffc09c',R=m.rooms.map((r,i)=>({...r,n:i+1})),by=new Map(R.map(r=>[r.id,r]));
+  const E0=m.edges.filter(e=>by.has(e.a)&&by.has(e.b)&&e.a!==e.b),note=r=>r.kind==='nota';
+  let E=Z?E0:E0.filter(e=>!note(by.get(e.a))&&!note(by.get(e.b)));if(!E.length)E=E0;
+  // ciclos (Tarjan) y niveles por el camino más largo
+  const out=new Map(R.map(r=>[r.id,[]]));E.forEach(e=>out.get(e.a).push(e.b));
+  let ix=0;const st=[],cyc=[];const go=v=>{const r=by.get(v);r.i=r.l=ix++;st.push(v);r.on=1;for(const w of out.get(v)){const q=by.get(w);if(q.i===undefined){go(w);r.l=Math.min(r.l,q.l)}else if(q.on)r.l=Math.min(r.l,q.i)}if(r.l===r.i){const c=[];let w;do{w=st.pop();by.get(w).on=0;by.get(w).c=r.i;c.push(w)}while(w!==v);if(c.length>1)cyc.push(c)}};
+  const linked=new Set(E.flatMap(e=>[e.a,e.b])),main=Z?R:R.filter(r=>linked.has(r.id));if(Z)R.forEach(r=>linked.add(r.id));main.forEach(r=>r.i===undefined&&go(r.id));
+  const lv=new Map(),level=c=>{if(lv.has(c))return lv.get(c);lv.set(c,0);let k=0;for(const e of E){const a=by.get(e.a),b=by.get(e.b);if(b.c===c&&a.c!==c)k=Math.max(k,level(a.c)+1)}lv.set(c,k);return k};
+  main.forEach(r=>r.lv=level(r.c));const zs=Z?[...new Set(R.map(r=>r.zone))].sort((a,b)=>a-b):[];if(Z){main.forEach((r,i)=>{r.lv=zs.indexOf(r.zone);r.c=i});cyc.length=0}
+  // las conexiones largas que ya se deducen por otro camino no se dibujan
+  const reach=(a,b,skip)=>{const s=new Set([a]),q=[a];while(q.length){const v=q.shift();for(const e of E)if(e!==skip&&e.a===v&&!s.has(e.b)){if(e.b===b)return true;s.add(e.b);q.push(e.b)}}return false};
+  let hid=0;if(!Z)for(const e of [...E].sort((a,b)=>a.w-b.w)){const a=by.get(e.a),b=by.get(e.b);if(a.c!==b.c&&b.lv-a.lv>1&&reach(e.a,e.b,e)){E=E.filter(x=>x!==e);hid++}}
+  const rows=[];for(let k=0;k<=Math.max(-1,...main.map(r=>r.lv));k++){const l=main.filter(r=>r.lv===k),n=Math.ceil(l.length/(Z?4:5));for(let i=0;i<n;i++)rows.push({k,first:!i,r:l.slice(Math.floor(i*l.length/n),Math.floor((i+1)*l.length/n))})}
+  rows.forEach((w,i)=>w.r.forEach(r=>r.row=i));
+  const far=E.filter(e=>{const a=by.get(e.a).row,b=by.get(e.b).row;return !(b===a||Math.abs(b-a)===1)}),X0=206,X1=1528-(far.length?26+far.length*11:0);
+  const big=Math.max(1,...R.map(r=>r.lines||0)),gap=34,want=r=>Z?292:m.sized?190+260*Math.sqrt((r.lines||0)/big):210;
+  const k0=Math.min(1,...[...rows.map(w=>w.r),...R.filter(r=>!linked.has(r.id)).reduce((a,r,i)=>(i%5?a[a.length-1].push(r):a.push([r]),a),[])].map(r=>(X1-X0-gap*(r.length-1))/r.reduce((a,x)=>a+want(x),0)));
+  const place=r=>{const n=r.length;r.forEach(x=>x.w=Math.floor(want(x)*k0));let x=X0+(X1-X0-r.reduce((a,b)=>a+b.w,0)-gap*(n-1))/2;r.forEach(q=>{q.x=Math.round(x);x+=q.w+gap})};
+  rows.forEach((w,i)=>{if(i){const c=r=>{const p=E.filter(e=>e.b===r.id&&by.get(e.a).row<i).map(e=>by.get(e.a)).filter(a=>a.x!==undefined);return p.length?p.reduce((s,a)=>s+a.x+a.w/2,0)/p.length:800};w.r.sort((a,b)=>c(a)-c(b)||a.n-b.n)}place(w.r)});
+  // puertas y pasillos
+  const P=new Map(),port=(r,s,e,x)=>{const k=r.id+s;P.has(k)||P.set(k,{r,l:[]});P.get(k).l.push({e,x})},mid=r=>r.x+r.w/2;
+  for(const e of E){const a=by.get(e.a),b=by.get(e.b);e.down=b.row>=a.row;e.os=e.down?'b':'t';e.is=b.row>a.row?'t':'b';e.ci=e.down?a.row:a.row-1;e.co=b.row>a.row?b.row-1:b.row;e.cyc=a.c===b.c;port(a,e.os,e,e.ci===e.co?mid(b):9999);port(b,e.is,e,e.ci===e.co?mid(a):9999)}
+  for(const{r,l}of P.values()){l.sort((a,b)=>a.x-b.x);l.forEach((q,i)=>{const x=Math.round(r.x+r.w*(i+1)/(l.length+1));if(q.e.a===r.id&&q.e.px===undefined)q.e.px=x;else q.e.qx=x})}
+  // dos líneas verticales de flechas distintas no comparten el mismo sitio
+  const V=[],libre=(c,x,e,d)=>{let k=0;while(V.some(v=>v.c===c&&v.e!==e&&Math.abs(v.x-x)<9)&&k++<6)x+=d;V.push({c,x,e});return x};
+  for(const e of E){const st=e.px===e.qx&&e.ci===e.co;e.px=libre(e.ci,e.px,e,13);if(st&&!V.some(v=>v.c===e.co&&v.e!==e&&Math.abs(v.x-e.px)<9)){e.qx=e.px;V.push({c:e.co,x:e.qx,e})}else e.qx=libre(e.co,e.qx,e,-13)}
+  const C=rows.map(()=>[]),track=(c,x,y)=>{const a=Math.min(x,y)-12,b=Math.max(x,y)+(TK>12?30:12);let k=0;while(C[c][k]&&C[c][k].some(q=>!(b<q[0]||a>q[1])))k++;(C[c][k]=C[c][k]||[]).push([a,b]);return k};
+  far.forEach((e,i)=>e.sx=X1+24+i*11);
+  for(const e of [...E].sort((a,b)=>Math.abs(a.px-a.qx)-Math.abs(b.px-b.qx))){if(e.sx){e.k1=track(e.ci,e.px,e.sx);e.k2=track(e.co,e.qx,e.sx)}else e.k1=track(e.ci,e.px,e.qx)}
+  let y=182;rows.forEach((w,i)=>{w.y=y;y+=H;w.cy=y+20;y+=(C[i].length?26+C[i].length*TK+(TK>12?30:18):0)+(i<rows.length-1&&!C[i].length?40:0)});
+  const LB=[],G=[],line=(d,o='')=>`<path d="${d}" fill="none" stroke="${INK}" ${o}/>`;
+  const room=(r,yy,dash)=>{const w=r.w,x=r.x,rx=r.kind==='persona'?24:0,g=[];
+    g.push(`<rect x="${x}" y="${yy}" width="${w}" height="${H}" rx="${rx}" fill="${r.kind==='dato'?'url(#bh)':'#0c38b8'}" stroke="${INK}" stroke-width="3"${dash?' stroke-dasharray="9 5"':''}/>`,`<rect x="${x+5}" y="${yy+5}" width="${w-10}" height="${H-10}" rx="${Math.max(0,rx-5)}" fill="none" stroke="${INK}" stroke-width=".8" opacity=".7"/>`);
+    g.push(`<circle cx="${x+24}" cy="${yy+25}" r="12" fill="${INK}"/>`,T(x+24,yy+30,r.n,13.5,{a:'middle',w:700,f:BG}));
+    let nm=r.label,z0=[17,15.5,14,12.5].find(z=>cw(nm,z)<=w-50);if(!z0){nm=nm.replace(/\.\w{1,5}$/,'');z0=12.5}g.push(T(x+43,yy+31,fit(nm,w-50,z0),z0,{w:600}));
+    if(r.type)g.push(T(x+15,yy+54,fit(r.type,w-28,13.5),13.5,{w:600}));lines(r.sub||r.info||r.main||(Z&&r.zone?t('Falta explicar para qué sirve','What it is for is still to be explained'):''),w-28,12.5,2).forEach((l,i)=>g.push(T(x+15,yy+(r.type?74:54)+i*16,l,12.5,{o:.88})));if(r.seen)g.push(T(x+15,yy+H-13,fit(r.seen,w-28,11.5),11.5,{o:.72}));
+    if(r.files){const s=fit(`${num(r.files)} ${r.files===1?t('archivo','file'):t('archivos','files')}, ${num(r.lines)} ${t('líneas','lines')}`,w-14,12),q=cw(s,12)/2+5,c=x+w/2,z=yy+H-17;if(w/2-14>q+6)g.push(line(`M${x+14} ${z}H${c-q}M${c+q} ${z}H${x+w-14}M${x+14} ${z-5}V${z+5}M${x+w-14} ${z-5}V${z+5}`,'stroke-width="1" opacity=".8"'));g.push(T(c,z+4,s,12,{a:'middle'}))}
+    return g.join('')};
+  rows.forEach((w,i)=>{const z=rows.filter(q=>q.k===w.k),last=w.k===rows[rows.length-1].k;if(w.first)G.push(...Z?[T(74,w.y+44,Z[zs[w.k]],19,{w:600})]:[T(74,w.y+44,t('Nivel ','Level ')+(w.k+1),19,{w:600}),T(74,w.y+64,rows[rows.length-1].k===0?'':w.k===0?t('entrada','entry'):last?'base':t('intermedio','middle'),13,{o:.8})]);
+    G.push(line(`M182 ${w.y}V${w.y+H}M176 ${w.y}H188M176 ${w.y+H}H188`,'stroke-width="1" opacity=".6"'))});
+  for(const e of E){const a=by.get(e.a),b=by.get(e.b),ay=rows[a.row].y+(e.os==='b'?H:0),by_=rows[b.row].y+(e.is==='b'?H:0),t1=rows[e.ci].cy+e.k1*TK+(TK>12?14:8),c=e.cyc?RED:INK,s=(1.3+Math.min(1.9,Math.log2(e.w||1)*.4)).toFixed(1);
+    const d=e.sx?`M${e.px} ${ay}V${t1}H${e.sx}V${rows[e.co].cy+e.k2*TK+(TK>12?14:8)}H${e.qx}V${by_}`:`M${e.px} ${ay}V${t1}H${e.qx}V${by_}`,v=e.is==='t'?-1:1;
+    G.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${s}" stroke-linejoin="round"${e.cyc?' stroke-dasharray="7 4"':''}/><path d="M${e.qx} ${by_+v*2}l-5 ${v*10}h10z" fill="${c}"/>`);e.door=[e.px,ay];if(e.t){const lw=cw(e.t,12.5)+12,far=Math.abs(e.qx-e.px)>lw+16&&!e.sx,lx=far?(e.px+e.qx)/2-lw/2:e.qx+7,ly=far?t1:by_+v*19;LB.push(`<rect x="${lx}" y="${ly-9}" width="${lw}" height="18" fill="${BG}"/>`,T(lx+lw/2,ly+4.5,e.t,12.5,{a:'middle',w:600}))}}
+  rows.forEach(w=>w.r.forEach(r=>G.push(room(r,w.y))));
+  for(const e of E)G.push(`<path d="M${e.door[0]-7} ${e.door[1]}h14" stroke="${BG}" stroke-width="4"/><path d="M${e.door[0]-7} ${e.door[1]-5}v10M${e.door[0]+7} ${e.door[1]-5}v10" stroke="${INK}" stroke-width="1.5"/>`);
+  G.push(...LB);
+  // anexos: pruebas, herramientas y piezas sueltas
+  const ann=R.filter(r=>!linked.has(r.id));
+  for(let i=0;i<ann.length;i+=5){const l=ann.slice(i,i+5);y+=i?22:(rows.length?34:0);l.forEach(r=>{const u=E0.filter(e=>e.a===r.id).map(e=>by.get(e.b).n).sort((a,b)=>a-b);if(u.length)r.sub=(m.flow?t('va a ','goes to '):t('usa ','uses '))+u.join(', ')});place(l);if(!i)lines(t('Anexos','Annexes'),100,19,1).forEach(s=>G.push(T(74,y+44,s,19,{w:600}),T(74,y+64,t('sin nivel','no level'),13,{o:.8})));l.forEach(r=>G.push(room(r,y,true)));y+=H}
+  y+=54;
+  // cuadro de piezas a la izquierda, notas y cajetín a la derecha
+  const top=y,LX=74,LW=860,RX=990,RW=538;G.push(T(LX,y,Z?t('Cuadro de servicios','Service schedule'):t('Cuadro de piezas','Room schedule'),22,{w:600}));y+=16;
+  for(const r of R){const ls=lines((r.type?r.type+'. ':'')+(r.info||(Z&&!r.zone?'':t('Sin explicación todavía','Not explained yet'))),LW-300,13,2);G.push(line(`M${LX} ${y}H${LX+LW}`,'stroke-width=".8" opacity=".55"'),T(LX+4,y+20,r.n,13.5,{w:700}),T(LX+36,y+20,fit(r.label,235,14),14,{w:600}));ls.forEach((l,i)=>G.push(T(LX+290,y+20+i*17,l,13,{o:r.info?1:.6})));y+=30+(ls.length-1)*17}
+  G.push(line(`M${LX} ${y}H${LX+LW}`,'stroke-width=".8" opacity=".55"'));const lb=y;y=top;
+  const box=(h,ls,k=3)=>{if(!ls.length)return;G.push(T(RX,y,h,22,{w:600}));y+=8;for(const l of ls)for(const q of lines(l,RW,13.5,k)){y+=19;G.push(T(RX,y,q,13.5))}y+=40};
+  const nm=c=>c.map(i=>by.get(i).n).sort((a,b)=>a-b).join(', '),obs=[...cyc.map(c=>m.flow?t(`Las piezas ${nm(c)} forman una vuelta.`,`Pieces ${nm(c)} form a loop.`):t(`Ciclo entre ${nm(c)}: cambiar una puede afectar a las demás.`,`Cycle between ${nm(c)}: changing one can affect the others.`)),...(m.notes||[])];
+  if(hid)obs.push(t(`${hid} ${hid===1?'conexión larga no se dibuja porque se deduce':'conexiones largas no se dibujan porque se deducen'} por otro camino.`,`${hid} long ${hid===1?'link is':'links are'} not drawn because another path implies ${hid===1?'it':'them'}.`));
+  box(t('Muros de carga','Load-bearing walls'),(m.walls||[]).map(w=>t(`${w[0]}: lo usan ${w[1]} archivos`,`${w[0]}: used by ${w[1]} files`)));
+  box(t('Suministros externos','External supplies'),m.deps?.length?[m.deps.join(', ')]:[],5);box(t('Instalaciones','Utilities'),m.infra?.length?[m.infra.join(', ')]:[]);box(t('Observaciones','Site notes'),obs);
+  const TH=126;y=Math.max(y,lb-TH);G.push(`<rect x="${RX}" y="${y}" width="${RW}" height="${TH}" fill="none" stroke="${INK}" stroke-width="2.5"/>`,line(`M${RX} ${y+62}H${RX+RW}M${RX+360} ${y+62}V${y+TH}`,'stroke-width="1.2"'),T(RX+16,y+41,fit(m.name,RW-32,27),27,{w:600}));
+  lines(m.stat||'',330,13.5,2).forEach((l,i)=>G.push(T(RX+16,y+88+i*19,l,13.5)));G.push(T(RX+376,y+88,t('Lámina ','Sheet ')+(m.sheet||'A-01'),13.5,{w:600}),T(RX+376,y+107,t('Hecho con Plano','Made with Plano'),13.5));
+  const HH=Math.ceil(Math.max(y+TH,lb)+66),rk=[];for(let i=0;i*14<=W-100;i++){const x=50+i*14,l=i%10?i%5?5:9:14;rk.push(`M${x} 36v${-l}M${x} ${HH-36}v${l}`)}for(let i=0;i*14<=HH-100;i++){const q=50+i*14,l=i%10?i%5?5:9:14;rk.push(`M36 ${q}h${-l}M${W-36} ${q}h${l}`)}
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${HH}" width="${W}" height="${HH}" font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" fill="${INK}" role="img" aria-label="${X(t('Plano de arquitectura de ','Architecture blueprint of ')+m.name)}"><defs><pattern id="bg1" width="28" height="28" patternUnits="userSpaceOnUse" x="50" y="50"><path d="M28 0H0V28" fill="none" stroke="#fff" stroke-width=".6" opacity=".16"/></pattern><pattern id="bh" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#0c38b8"/><path d="M0 0V9" stroke="#fff" stroke-width="1" opacity=".22"/></pattern><radialGradient id="bg2"><stop stop-color="#2b67e4" stop-opacity=".75"/><stop offset="1" stop-color="#2b67e4" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${HH}" fill="${BG}"/><ellipse cx="1180" cy="${Math.round(HH*.24)}" rx="620" ry="${Math.round(HH*.28)}" fill="url(#bg2)"/><ellipse cx="260" cy="${Math.round(HH*.7)}" rx="520" ry="${Math.round(HH*.26)}" fill="url(#bg2)"/><rect x="50" y="50" width="${W-100}" height="${HH-100}" fill="url(#bg1)"/><rect x="36" y="36" width="${W-72}" height="${HH-72}" fill="none" stroke="#fff" stroke-width="2"/><path d="${rk.join('')}" stroke="#fff" stroke-width="1" opacity=".7"/>${T(74,96,fit(m.name,1050,36),36,{w:600})}${T(74,126,m.sub||(Z?t('Arquitectura de servicios. La flecha va de quien pide a quien responde.','Service architecture. Arrows go from who asks to who answers.'):(m.flow?t('Plano de arquitectura. La flecha sigue el recorrido','Architecture blueprint. Arrows follow the flow'):t('Plano de arquitectura. La flecha va de quien usa a lo que usa','Architecture blueprint. Arrows go from the user to what it uses'))+(m.sized?t('; el ancho indica cuánto código tiene.','; width shows how much code it holds.'):'.')),15,{o:.9})}${G.join('')}</svg>`}
+{
+const $=i=>document.getElementById(i),KEY='plano-proto-1';
+const EX=[`# Lanzar una versión
+
+Guía para publicar una app sin saltarse pasos. Parte con [[idea]] y termina cuando la gente ya tiene la [[descarga]].
+
+plano
+persona idea "Pedido del usuario"
+paso diseno "Diseñar la pantalla"
+paso codigo "Programar"
+decision pruebas "¿Pasa las pruebas?"
+paso firma "Firmar el APK"
+dato descarga "Descarga pública"
+nota aviso "Avisar en el sitio"
+idea -> diseno -> codigo -> pruebas
+pruebas -> firma : sí
+pruebas -> codigo : no
+firma -> descarga
+firma -> aviso
+fin
+
+## Antes de publicar
+
+Si [[pruebas]] falla, se vuelve a [[codigo]]. Nadie llega a [[firma]] con errores conocidos.
+
+- [x] Subir el número de versión
+- [ ] Probar en teléfono y tablet
+- [ ] Escribir las novedades
+
+> Documento de muestra. Cámbialo sin miedo: puedes deshacer.
+`,`# Plano por dentro
+
+Plano guarda **un solo archivo de texto**. El [[interprete]] lo lee y separa el documento del diagrama.
+
+plano
+dato archivo "Archivo de texto"
+paso interprete "Intérprete propio"
+paso orden "Orden automático"
+paso pagina "Página"
+paso dibujo "Diagrama"
+persona tu "Tú"
+archivo -> interprete
+interprete -> pagina
+interprete -> orden
+orden -> dibujo
+pagina -> tu
+dibujo -> tu
+tu -> archivo : editas
+fin
+
+## La idea central
+
+Cuando arrastras algo en el [[dibujo]], no se guarda aparte: se escribe la posición en el [[archivo]]. Por eso el texto y el dibujo no se separan.
+
+También puedes citar piezas de otros documentos, como [[pruebas]].
+`,`# Cambio de casa
+
+Todo lo que hay que coordinar, en orden. Lo primero es fijar la [[fecha]].
+
+plano
+paso fecha "Fijar la fecha"
+paso camion "Reservar camión"
+paso cajas "Embalar"
+decision fragil "¿Es frágil?"
+paso auto "Llevar en auto"
+paso carga "Subir al camión"
+dato casa "Casa nueva"
+fecha -> camion
+fecha -> cajas
+cajas -> fragil
+fragil -> auto : sí
+fragil -> carga : no
+camion -> carga
+auto -> casa
+carga -> casa
+fin
+
+## Servicios
+
+- [ ] Avisar a internet
+- [ ] Leer los medidores
+- [ ] Cambiar la dirección de envíos
+`];
+const ARQ=[`# Arquitectura de NEXUS OS
+
+NEXUS OS organiza proyectos, tareas, notas y hábitos. Son dos apps independientes, [[app]] y [[desktop]], y cada una guarda sus datos en el equipo.
+
+## Vista general
+
+plano
+paso md "MD.studio" @-130,0
+info md : Editor web que puede enviar notas a la app
+persona tu "Tú" @130,0
+paso app "App Android" @-130,170
+info app : Reúne tareas, notas, proyectos y hábitos en teléfono y tablet
+paso desktop "App de escritorio" @130,170
+info desktop : La misma idea en Windows, hecha en Rust
+dato room "Base Room" @-130,310
+info room : Base local que comparten todos los módulos
+dato local "Datos locales" @130,310
+dato drive "Google Drive" @0,490
+info drive : Copia cifrada y opcional para pasar datos entre equipos
+grupo "Móvil" : app, room
+grupo "Windows" : desktop, local
+detalle app : NEXUS OS en Android
+md -> app : nota
+tu -> app
+tu -> desktop
+app -> room
+desktop -> local
+room -> drive
+local -> drive
+fin
+
+[[drive]] es opcional y recibe los datos cifrados. La sincronización entre equipos todavía está en validación.
+
+## Un recorrido: enviar una nota
+
+plano
+paso escribir "Escribir en MD.studio"
+paso compartir "Menú compartir de Android"
+paso importar "Importar nota"
+decision guardar "¿Guardar?"
+dato copia "Copia en NEXUS OS"
+nota descartar "No se guarda nada"
+escribir -> compartir : título y texto
+compartir -> importar
+importar -> guardar
+guardar -> copia : sí
+guardar -> descartar
+fin
+
+La [[copia]] no queda enlazada con la nota original y las imágenes no viajan.
+
+## Decisiones
+
+### Los datos viven en el dispositivo
+
+- **Decisión:** se puede usar sin cuenta y sin conexión.
+- **Costo:** sincronizar equipos es más difícil.
+- **Motivo y alternativas:** por completar.
+
+## Riesgos y pendientes
+
+- [ ] Validar la sincronización cifrada entre Android y escritorio
+- [ ] Validar la recuperación de datos
+- [ ] Publicar un instalador de escritorio
+
+> Documento de muestra, resumido a partir de rck1996.com.
+`,`# NEXUS OS en Android
+
+Detalle de la app para teléfono y tablet. Kotlin, Jetpack Compose y Room, desde Android 9.
+
+plano
+paso ui "Interfaz Compose"
+paso recibir "Importar nota"
+paso modulos "Hoy, proyectos, notas y hábitos"
+dato base "Base Room"
+nota extras "Drive y Health Connect" @-108,480
+ui -> modulos
+modulos -> base
+recibir -> base
+modulos -> extras
+grupo "Dentro de la app" : ui, recibir, modulos, base
+fin
+
+Todos los módulos comparten [[base]], por eso una tarea puede vincularse con una nota. [[extras]] son opcionales.
+
+Vuelve a la vista general desde [[desktop]].
+`];
+const MAN=`# Manual de Plano
+
+En Plano, el texto y el diagrama son el mismo archivo. Lo que cambias en uno aparece en el otro.
+
+plano
+paso crear "Crear piezas"
+paso unir "Conectarlas"
+paso citar "Citarlas en el texto"
+paso revisar "Ordenar y revisar"
+crear -> unir -> citar -> revisar
+fin
+
+Este manual también es un documento: practica aquí con [[crear]] o [[unir]] y luego usa deshacer.
+
+## Empezar en un minuto
+
+- Toca **Nuevo** y escribe un paso por línea. Plano arma el diagrama; si una línea termina en "?", será una decisión.
+- También puedes partir de una plantilla o pedirle el documento a una IA.
+- Toca una pieza para cambiarla y elige **Siguiente** para agregar otra ya conectada.
+- Abre **Texto** para ver lo que se escribió y agregar tus párrafos.
+
+En un computador, texto y documento se ven lado a lado.
+
+## Editar el diagrama
+
+- **Seleccionar:** toca una pieza. Toca el fondo o **Listo** para soltarla.
+- **Mover:** en el teléfono, primero selecciónala y después arrástrala. Con mouse, arrástrala directo.
+- **Conectar:** selecciona la pieza de origen, toca **Conectar** y luego la de destino.
+- **Cambiar o borrar:** con la pieza seleccionada, usa el menú de tipo o **Borrar**. En el teléfono, desliza la barra hacia el lado.
+- **Ordenar:** quita las posiciones manuales de todo el documento y acomoda las piezas.
+
+Para borrar una sola flecha o cambiar su texto, edita su línea en **Texto**.
+
+## Los cinco tipos de pieza
+
+plano
+persona quien "Persona: quién participa"
+paso accion "Paso: acción o app"
+decision duda "Decisión"
+dato guardado "Dato: algo guardado"
+nota extra "Nota: aclaración"
+quien -> accion -> duda
+duda -> guardado : sí
+duda -> extra
+fin
+
+## Escribir un diagrama
+
+Todo diagrama va entre \`plano\` y \`fin\`, cada uno solo en su línea:
+
+\`\`\`
+plano
+persona cliente "Cliente"
+paso pedido "Hacer pedido"
+dato ventas "Ventas"
+cliente -> pedido
+pedido -> ventas : total
+fin
+\`\`\`
+
+- \`paso pedido "Hacer pedido"\` crea una pieza: tipo, id y nombre visible.
+- \`cliente -> pedido\` dibuja una flecha. Puedes encadenar: \`a -> b -> c\`.
+- \`pedido -> ventas : total\` agrega un texto a la flecha.
+- \`@120,80\` al final de una pieza es su posición. Se escribe sola al arrastrar.
+
+El id no lleva espacios ni se repite en el documento. Usa ids cortos y no los cambies: el nombre visible sí lo puedes cambiar cuando quieras.
+
+## Citar una pieza
+
+Escribe \`[[pedido]]\` en cualquier párrafo y aparecerá su nombre. Al tocarlo, vas a la pieza, aunque esté en otro documento. Si el id existe en varios documentos, gana el que tienes abierto.
+
+## Explicar y recorrer
+
+- Selecciona una pieza y escribe **Qué hace** en una frase. En el texto queda como \`info pedido : Registra lo que pide el cliente\`.
+- **Recorrer** muestra el diagrama pieza por pieza, con su explicación. Sirve para presentar o para entender algo ajeno.
+
+## Ver el impacto de un cambio
+
+- Selecciona una pieza y toca **Impacto**. Quedan destacadas las piezas a las que llega siguiendo las flechas.
+- El número indica a cuántas flechas está cada una.
+- **Hacia atrás** muestra el camino contrario: qué lleva hasta esa pieza.
+- Toca otra pieza para comparar, o **Copiar para IA** para llevarte solo esa cadena.
+
+Plano sigue las flechas tal como las dibujaste. Si falta una conexión, el impacto también queda incompleto.
+
+## Construir con una IA
+
+- Toca **Nuevo** y luego **Con IA**. Escribe qué quieres documentar y copia las instrucciones: ya explican a la IA cómo escribir en Plano.
+- Pégalas en tu chat, con el código o las notas que hagan falta.
+- Trae la respuesta de vuelta. Plano la revisa antes de crear nada y, si hay errores, te da un mensaje listo para que la IA los corrija.
+
+Revisa siempre el contenido: Plano comprueba que esté bien escrito, no que sea verdad.
+
+## Pasarle contexto a una IA
+
+- **Copiar para IA**, sin nada seleccionado, copia el documento resumido: piezas, conexiones y texto, sin posiciones ni comillas.
+- Con una pieza seleccionada, copia solo esa pieza, sus vecinas y las frases que la citan.
+- Pega eso en el chat antes de tu pregunta. Si le falta contexto, agrega otra pieza en vez de todo el documento.
+
+Los tokens que muestra Plano son una estimación.
+
+## Blueprint
+
+**Blueprint** convierte el primer diagrama del documento en una lámina de arquitectura: niveles, habitaciones numeradas, puertas y un cuadro de piezas. Puedes descargarla en SVG.
+
+En un proyecto hay dos láminas. La de **servicios** muestra apps, servidores, bases de datos y servicios externos, y cómo se comunican. La de **código** muestra carpetas, archivos más usados, paquetes y ciclos.
+
+## Mapa automático de un proyecto
+
+Plano también puede leer tu código y mantener el mapa solo. Necesitas Node 18 o superior. En la carpeta del proyecto:
+
+\`\`\`
+curl -fsSL https://rck1996.com/plano/plano.mjs -o plano.mjs
+node plano.mjs instalar
+\`\`\`
+
+- Crea \`ARQUITECTURA.md\`, que puedes pegar aquí, la lámina \`.plano/blueprint.svg\` y \`.plano/index.html\`, que se abre con el diagrama listo.
+- Se actualiza en cada commit y conserva lo que escribas: nombres, explicaciones, decisiones y flechas con texto.
+- Deja instrucciones en \`AGENTS.md\` y \`CLAUDE.md\` para que tu IA consulte el mapa antes de abrir archivos.
+- \`node .plano/plano.mjs contexto "pregunta"\` entrega los archivos que importan y las líneas que conviene leer. También están \`impacto\` y \`camino\`.
+- Cada lámina tiene su gemela para IA: \`.plano/ia.md\`, un texto corto con los mismos números. Si le dices a tu IA "cambia la caja 7", sabrá cuál es. \`node .plano/plano.mjs ia 7\` le muestra solo esa pieza.
+
+Los servicios se detectan en el código y la configuración: Cloudflare, AWS, Azure, Docker, Terraform, bases de datos y otros. No usa IA. Lo que se crea a mano en un panel no aparece: agrégalo en la sección Servicios. Si borras o renombras una pieza, Plano lo respeta.
+
+Usa el idioma del README, español o inglés. Con \`--lang en\` o \`--lang es\` eliges tú. Lee JavaScript, TypeScript, Python, Kotlin, Java, Go, Rust, SQL, Godot y Azure Data Factory. Todo corre en tu equipo.
+
+En estos mapas la flecha va de quien usa a lo que usa, por eso **Impacto** parte mostrando quién usa la pieza.
+
+## Grupos y niveles
+
+\`\`\`
+grupo "Tienda" : pedido, ventas
+detalle pedido : Cómo se hace un pedido
+\`\`\`
+
+- \`grupo\` encierra piezas que viven juntas.
+- \`detalle\` enlaza una pieza con otro documento, usando su título exacto. La pieza muestra un **+** y, al seleccionarla, el botón **Ver detalle**.
+
+Las dos líneas van dentro del plano. Mira "Arquitectura de NEXUS OS" como ejemplo.
+
+## Formato del texto
+
+- \`# Título\`, \`## Sección\` y \`### Subsección\`
+- \`**negrita**\` y \`*cursiva*\`
+- \`- elemento\` para listas y \`- [ ] tarea\` para tareas marcables
+- \`> texto\` para destacar
+- \`[nombre](https://ejemplo.com)\` para enlaces
+
+## Si aparece un aviso
+
+Los avisos salen bajo el diagrama con el número de línea.
+
+- **No entiendo:** revisa las comillas y el orden: tipo, id y nombre.
+- **Falta crear:** una flecha, un grupo o un detalle usa un id que no está en ese plano.
+- **Ya existe:** repetiste un id.
+- **Falta "fin":** el plano no está cerrado.
+- **No hay un documento llamado así:** el título en \`detalle\` no coincide.
+
+## Guardar y respaldar
+
+Plano guarda solo en este navegador. Si borras sus datos o cambias de equipo, no verás tus documentos.
+
+- [ ] Abre **Texto**, copia todo y pégalo en un archivo \`.md\`
+- [ ] Repite con cada documento importante
+
+**Copiar SVG** copia el primer diagrama del documento, para pegarlo como archivo \`.svg\`.
+
+## Atajos de teclado
+
+- **Ctrl o Cmd + Z:** deshacer. Con **Shift**, rehacer.
+- **Tab y Enter:** recorrer y seleccionar piezas.
+- **Flechas:** mover la pieza enfocada.
+- **Suprimir:** borrar la pieza enfocada.
+
+Al cambiar de documento se reinicia el historial de deshacer.
+
+## Límites del prototipo
+
+Todavía no permite agregar imágenes propias o tablas, importar archivos ni sincronizar entre equipos.
+`;
+const EX_EN=[`# Shipping a release
+
+A guide to publishing an app without skipping steps. It starts with an [[idea]] and ends when people have the [[download]].
+
+plano
+person idea "User request"
+step design "Design the screen"
+step code "Write the code"
+decision tests "Do tests pass?"
+step sign "Sign the APK"
+data download "Public download"
+note notice "Announce it on the site"
+idea -> design -> code -> tests
+tests -> sign : yes
+tests -> code : no
+sign -> download
+sign -> notice
+end
+
+## Before publishing
+
+If [[tests]] fail, go back to [[code]]. Nobody reaches [[sign]] with known errors.
+
+- [x] Raise the version number
+- [ ] Try it on a phone and a tablet
+- [ ] Write the release notes
+
+> Sample document. Change it freely: you can undo.
+`,`# Inside Plano
+
+Plano keeps **a single text file**. The [[parser]] reads it and separates the document from the diagram.
+
+plano
+data file "Text file"
+step parser "Our own parser"
+step order "Automatic layout"
+step page "Page"
+step drawing "Diagram"
+person you "You"
+file -> parser
+parser -> page
+parser -> order
+order -> drawing
+page -> you
+drawing -> you
+you -> file : edit
+end
+
+## The main idea
+
+When you drag something in the [[drawing]], it is not saved elsewhere: its position is written to the [[file]]. That is why text and drawing never drift apart.
+`];
+const MAN_EN=`# Plano manual
+
+In Plano, the text and the diagram are the same file. What you change in one shows up in the other.
+
+plano
+step create "Create pieces"
+step join "Connect them"
+step cite "Cite them in the text"
+step review "Tidy and review"
+create -> join -> cite -> review
+end
+
+This manual is a document too: practise here with [[create]] or [[join]], then undo.
+
+## Start in one minute
+
+- Tap **New** and write one step per line. Plano builds the diagram; a line ending in "?" becomes a decision.
+- You can also start from a template or ask an AI for the document.
+- Tap a piece to change it, and choose **Next** to add another one already connected.
+- Open **Text** to see what was written and add your own paragraphs.
+
+## Editing the diagram
+
+- **Select:** tap a piece. Tap the background or **Done** to release it.
+- **Move:** on a phone, select it first and then drag. With a mouse, drag it directly.
+- **Connect:** select the first piece, tap **Connect**, then tap the second one.
+- **Change or delete:** with the piece selected, use the type menu or **Delete**.
+- **Tidy:** removes manual positions across the document and lays the pieces out again.
+
+To delete a single arrow or change its text, edit its line in **Text**.
+
+## Writing a diagram
+
+Every diagram goes between \`plano\` and \`end\`, each alone on its line:
+
+\`\`\`
+plano
+person customer "Customer"
+step order "Place order"
+data sales "Sales"
+customer -> order
+order -> sales : total
+info order : Records what the customer asks for
+group "Shop" : order, sales
+end
+\`\`\`
+
+- There are five types: \`person\`, \`step\`, \`decision\`, \`data\` and \`note\`. Each takes an id and a visible name.
+- \`a -> b : text\` draws an arrow. You can chain them: \`a -> b -> c\`.
+- \`info\` says what a piece does, \`group\` encloses pieces that live together.
+- \`detail order : How an order works\` links a piece to another document by its exact title.
+- \`@120,80\` at the end of a piece is its position. It is written for you when you drag.
+
+Ids have no spaces and are not repeated within a document. Keep them short and do not change them. The Spanish words (\`paso\`, \`dato\`, \`fin\`…) work too.
+
+## Citing, touring and impact
+
+- Write \`[[order]]\` in any paragraph and its name appears. Tapping it takes you to the piece.
+- **Tour** goes through the diagram piece by piece, with each explanation.
+- **Impact** highlights the pieces an arrow chain reaches. The number is how many arrows away each one is.
+
+Plano follows the arrows as drawn. If a link is missing, the impact is incomplete too.
+
+## Blueprint
+
+**Blueprint** turns the first diagram of the document into an architecture sheet: levels, numbered rooms, doors and a schedule of pieces. You can download it as SVG.
+
+A project has two sheets. The **services** one shows apps, servers, databases and external services, and how they talk. The **code** one shows folders, the most used files, packages and cycles.
+
+## Working with an AI
+
+- Tap **New**, then **With AI**. Say what to document and copy the instructions: they already teach the AI how to write in Plano.
+- Bring the answer back. Plano checks it before creating anything and, if there are errors, gives you a message for the AI to fix them.
+- **Copy for AI** copies the document in short form. With a piece selected, it copies only that piece and its neighbours.
+
+Always review the content: Plano checks that it is well written, not that it is true. Token counts are estimates.
+
+## Automatic map of a project
+
+Plano can also read your code and keep the map itself. You need Node 18 or later. In the project folder:
+
+\`\`\`
+curl -fsSL https://rck1996.com/plano/plano.mjs -o plano.mjs
+node plano.mjs install
+\`\`\`
+
+- It creates \`ARCHITECTURE.md\`, \`.plano/blueprint.svg\` and \`.plano/index.html\`, which opens with the diagram ready.
+- It updates on every commit and keeps what you write: names, explanations, decisions and labelled arrows.
+- It leaves instructions in \`AGENTS.md\` and \`CLAUDE.md\` so your AI checks the map before opening files.
+- \`node .plano/plano.mjs context "question"\` returns the files that matter and the lines worth reading. There are also \`impact\` and \`path\`.
+- Every sheet has a twin for AI: \`.plano/ia.md\`, a short text with the same numbers. Tell your AI "change box 7" and it will know which one. \`node .plano/plano.mjs ai 7\` shows it only that piece.
+
+Services are detected in the code and configuration: Cloudflare, AWS, Azure, Docker, Terraform, databases and more. It uses no AI. What is created by hand in a console does not appear: add it in the Services section. If you delete or rename a piece, Plano respects it.
+
+It follows the language of the README, English or Spanish. Use \`--lang en\` or \`--lang es\` to choose. It reads JavaScript, TypeScript, Python, Kotlin, Java, Go, Rust, SQL, Godot and Azure Data Factory. Everything runs on your computer.
+
+## Saving
+
+Plano saves only in this browser. If you clear its data or change computers, you will not see your documents.
+
+- [ ] Open **Text**, copy everything and paste it into an \`.md\` file
+
+## Limits
+
+It cannot yet add your own images or tables, import files or sync between computers.
+`;
+const KEY0='plano-lang',hasDocs=()=>{try{return!!localStorage.getItem('plano-proto-1')}catch{return false}};
+const LG=window.PLANO_LANG||(()=>{const q=new URLSearchParams(location.search).get('lang');try{if(/^(es|en)$/.test(q||''))localStorage.setItem(KEY0,q);const l=q||localStorage.getItem(KEY0);if(/^(es|en)$/.test(l||''))return l}catch{}return hasDocs()||/^es/i.test(navigator.language||'')?'es':'en'})();
+const Z=(es,en)=>LG==='en'?en:es,KW={paso:'step',decision:'decision',dato:'data',persona:'person',nota:'note'},WK=Object.fromEntries(Object.entries(KW).map(x=>[x[1],x[0]])),MANZ=Z(MAN,MAN_EN);
+const GL=/^\s*(?:grupo|group)\s+"([^"]*)"\s*:\s*(.+?)\s*$/,IL=/^\s*info\s+(\S+)\s*:\s*(.*?)\s*$/,DL=/^\s*(?:detalle|detail)\s+(\S+)\s*:\s*(.+?)\s*$/;
+const ID='[\\p{L}\\p{N}_-]+',
+NL=new RegExp('^\\s*(paso|decisi[oó]n|dato|persona|nota|step|data|person|note)\\s+('+ID+')(?:\\s+"([^"]*)")?(?:\\s+@(-?\\d+),(-?\\d+))?\\s*$','u'),
+EL=new RegExp('^\\s*('+ID+'(?:\\s*->\\s*'+ID+')+)(?:\\s*:\\s*(.+?))?\\s*$','u');
+let docs,cur=0,sel=null,from=null,hist=[],pos=0,walk=null,imp=null,last={k:'',t:0},M,frozen=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const title=t=>(t.match(/^#\s+(.+)$/m)||[,Z('Sin título','Untitled')])[1];
+
+/* Intérprete */
+function parse(text){
+  const L=text.split('\n'),out=[],nodes=new Map();let b=null,code=null;
+  L.forEach((l,i)=>{
+    if(b){
+      if(/^\s*(fin|end|```)\s*$/.test(l)){b.end=i;b=null;return}
+      if(!l.trim())return;
+      if(b.en===undefined&&/^\s*(step|data|person|note|group|detail|arrows)\s/.test(l))b.en=true;else if(b.en===undefined&&/^\s*(paso|dato|persona|nota|grupo|detalle|flechas)\s/.test(l))b.en=false;
+      if(/^\s*(flechas\s+usa|arrows\s+uses?)\s*$/.test(l)){b.dep=true;return}
+      let m=l.match(NL);
+      if(m){
+        if(nodes.has(m[2])){b.err.push(Z(`Línea ${i+1}: “${m[2]}” ya existe.`,`Line ${i+1}: “${m[2]}” already exists.`));return}
+        const n={id:m[2],kind:WK[m[1]]||m[1].replace('ó','o'),label:m[3]||m[2],line:i,b,at:m[4]!==undefined?[+m[4],+m[5]]:null};
+        b.nodes.push(n);nodes.set(n.id,n);return}
+      if(m=l.match(GL)){b.gr.push({t:m[1],ids:m[2].split(/[\s,]+/).filter(Boolean),line:i});return}
+      if(m=l.match(IL)){b.inf.push({id:m[1],t:m[2],line:i});return}
+      if(m=l.match(DL)){b.det.push({id:m[1],t:m[2],line:i});return}
+      if(m=l.match(EL)){const ids=m[1].split('->').map(s=>s.trim());ids.slice(1).forEach((t,j)=>b.raw.push({a:ids[j],b:t,label:m[2]||'',line:i}));return}
+      b.err.push(Z(`Línea ${i+1}: no entiendo “${l.trim().slice(0,40)}”.`,`Line ${i+1}: I do not understand “${l.trim().slice(0,40)}”.`));return}
+    if(code){if(/^```/.test(l))code=null;else code.t.push(l);return}
+    if(/^\s*(```)?plano\s*$/.test(l)){out.push(b={y:'plano',line:i,end:null,nodes:[],raw:[],gr:[],det:[],inf:[],err:[]});return}
+    if(/^```/.test(l)){out.push(code={y:'code',t:[]});return}
+    let m;
+    if(m=l.match(/^!\[([^\]]*)\]\(([^)]+)\)\s*$/))out.push({y:'img',t:m[1],u:m[2]});
+    else if(m=l.match(/^(#{1,3})\s+(.+)/))out.push({y:'h',n:m[1].length,t:m[2]});
+    else if(m=l.match(/^\s*[-*]\s+(?:\[([ xX])\]\s*)?(.*)/)){const p=out[out.length-1],it={c:m[1],t:m[2],line:i};p&&p.y==='ul'?p.i.push(it):out.push({y:'ul',i:[it]})}
+    else if(m=l.match(/^>\s?(.*)/))out.push({y:'q',t:m[1]});
+    else if(!l.trim())out.push({y:'gap'});
+    else{const p=out[out.length-1];p&&p.y==='p'?p.t+=' '+l:out.push({y:'p',t:l})}
+  });
+  const pl=out.filter(o=>o.y==='plano');
+  for(const p of pl){
+    if(p.end===null){p.err.push(Z('Falta “fin” para cerrar el plano.','Missing “end” to close the diagram.'));p.end=L.length}
+    p.edges=p.raw.filter(e=>{const A=nodes.get(e.a),B=nodes.get(e.b),ok=A&&B&&A.b===p&&B.b===p;if(!ok)p.err.push(`${Z('Línea','Line')} ${e.line+1}: ${Z('falta crear','missing piece')} “${!A||A.b!==p?e.a:e.b}”.`);return ok});
+    for(const q of p.gr)q.ids=q.ids.filter(i=>{const ok=nodes.get(i)?.b===p;if(!ok)p.err.push(`${Z('Línea','Line')} ${q.line+1}: ${Z('falta crear','missing piece')} “${i}”.`);return ok});
+    for(const q of p.inf){const n=nodes.get(q.id);if(n?.b===p){n.info=q.t;n.il=q.line}else p.err.push(`${Z('Línea','Line')} ${q.line+1}: ${Z('falta crear','missing piece')} “${q.id}”.`)}
+    for(const q of p.det){const n=nodes.get(q.id);if(n?.b===p)n.det=q.t;else p.err.push(`${Z('Línea','Line')} ${q.line+1}: ${Z('falta crear','missing piece')} “${q.id}”.`);if(!docs.some(d=>title(d)===q.t))p.err.push(Z(`Línea ${q.line+1}: no hay un documento llamado “${q.t}”.`,`Line ${q.line+1}: there is no document called “${q.t}”.`))}
+    layout(p)}
+  const de=pl.find(p=>p.en!==undefined)?.en??LG==='en';for(const p of pl)p.en=p.en??de;
+  return{L,out,nodes,pl,en:de}
+}
+
+/* Orden automático por capas */
+function wrap(s,n){const o=[];let c='';for(let w of s.split(/\s+/)){while(w.length>n){if(c){o.push(c);c=''}o.push(w.slice(0,n-1)+'-');w=w.slice(n-1)}if((c+' '+w).trim().length>n){o.push(c);c=w}else c=(c+' '+w).trim()}if(c)o.push(c);if(o.length>3){o.length=3;o[2]=o[2].slice(0,n-1)+'…'}return o}
+function layout(p){
+  const by=new Map(p.nodes.map(n=>[n.id,n])),kids=new Map(p.nodes.map(n=>[n.id,[]])),st={},topo=[];
+  for(const n of p.nodes){const d=n.kind==='decision';n.tx=wrap(n.label,d?13:17);n.w=d?204:172;n.h=(d?74:36)+n.tx.length*20+(n.kind==='dato'?12:0);n.ly=0;n.pr=[]}
+  for(const e of p.edges)kids.get(e.a).push(e.b);
+  const go=i=>{st[i]=1;for(const k of [...kids.get(i)]){if(st[k]===1)continue;by.get(k).pr.push(i);if(!st[k])go(k)}st[i]=2;topo.unshift(i)};
+  for(const n of p.nodes)if(!st[n.id])go(n.id);
+  for(const i of topo){const n=by.get(i);n.ly=n.pr.reduce((m,q)=>Math.max(m,by.get(q).ly+1),0)}
+  const R=[];for(const n of p.nodes)(R[n.ly]=R[n.ly]||[]).push(n);
+  let y=0;R.forEach((r,k)=>{
+    if(k){const c=n=>n.pr.length?n.pr.reduce((s,q)=>s+by.get(q).ax,0)/n.pr.length:0;r.sort((a,b)=>c(a)-c(b))}
+    const W=r.reduce((s,n)=>s+n.w,0)+44*(r.length-1),H=Math.max(...r.map(n=>n.h));let x=-W/2;
+    for(const n of r){n.ax=Math.round(x+n.w/2);n.ay=Math.round(y+H/2);x+=n.w+44}
+    y+=H+78});
+  for(const n of p.nodes)[n.x,n.y]=n.at||[n.ax,n.ay];
+}
+
+/* Dibujo */
+function route(p,e,k){
+  const N=p.nodes,a=N.find(n=>n.id===e.a),b=N.find(n=>n.id===e.b),
+  hit=(x1,y1,x2,y2)=>N.filter(n=>n!==a&&n!==b&&Math.max(x1,x2)>n.x-n.w/2-5&&Math.min(x1,x2)<n.x+n.w/2+5&&Math.max(y1,y2)>n.y-n.h/2-5&&Math.min(y1,y2)<n.y+n.h/2+5).length;
+  const ab=a.y+a.h/2,bt=b.y-b.h/2;
+  if(a!==b&&bt>ab+14){
+    const my=Math.max(ab+6,bt-46);
+    if(!hit(a.x,ab,a.x,my)&&!hit(a.x,my,b.x,my)&&!hit(b.x,my,b.x,bt))return{d:`M${a.x} ${ab}V${my}H${b.x}V${bt}`,end:[b.x,bt,'d'],lx:b.x,ly:a.x===b.x?(ab+bt)/2-4:bt-27}}
+  if(a!==b&&Math.abs(a.y-b.y)<(a.h+b.h)/2&&Math.abs(a.x-b.x)>(a.w+b.w)/2+16){
+    const s=b.x>a.x?1:-1,x1=a.x+s*a.w/2,x2=b.x-s*b.w/2,m=(x1+x2)/2;
+    if(!hit(x1,a.y,x2,b.y))return{d:`M${x1} ${a.y}H${m}V${b.y}H${x2}`,end:[x2,b.y,s>0?'r':'l'],lx:m,ly:(a.y+b.y)/2}}
+  const lo=Math.min(a.y,b.y),hi=Math.max(a.y,b.y),
+  mk=s=>{let q=s*Math.max(...N.filter(n=>n===a||n===b||(n.y+n.h/2>lo&&n.y-n.h/2<hi)).map(n=>s*n.x+n.w/2));q+=s*(28+(k%3)*12);const x1=a.x+s*a.w/2,x2=b.x+s*b.w/2;const y2=a===b?b.y+16:b.y;return{c:hit(x1,a.y,q,a.y)+hit(x2,y2,q,y2)+(s<0?.5:0)+Math.abs(q)/5000,d:`M${x1} ${a.y}H${q}V${y2}H${x2}`,end:[x2,y2,s>0?'l':'r'],lx:q,ly:(a.y+y2)/2}},
+  r=mk(1),l=mk(-1);return r.c<=l.c?r:l}
+const late=i=>imp?!imp.d.has(i):walk&&walk.set.has(i)&&walk.ids.indexOf(i)>walk.i;
+function edges(p){return p.edges.map((e,k)=>{
+  const r=route(p,e,k),nt=[e.a,e.b].some(i=>p.nodes.find(n=>n.id===i).kind==='nota'),[x,y,d]=r.end,w=e.label.length*7.6+12;
+  p.ex.push([r.lx-w/2,r.ly],[r.lx+w/2,r.ly]);
+  const tri={d:`${x},${y} ${x-5},${y-10} ${x+5},${y-10}`,r:`${x},${y} ${x-10},${y-5} ${x-10},${y+5}`,l:`${x},${y} ${x+10},${y-5} ${x+10},${y+5}`}[d];
+  return`<g opacity="${late(e.a)||late(e.b)?.13:1}"><path d="${r.d}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"${nt?' stroke-dasharray="5 5"':''}/>`+(nt?'':`<polygon points="${tri}" fill="var(--ink)"/>`)+(e.label?`<rect x="${r.lx-w/2}" y="${r.ly-11}" width="${w}" height="22" fill="var(--bg)"/><text x="${r.lx}" y="${r.ly+5}" text-anchor="middle" font-size="14" fill="var(--ac)">${esc(e.label)}</text>`:'')+'</g>'}).join('')}
+function shape(n){
+  const w=n.w/2,h=n.h/2,on=sel===n.id||from===n.id,s=`class="s" stroke="${on?'var(--ac)':'var(--ink)'}" stroke-width="${on?3:1.5}"`;
+  const f={paso:'var(--card)',decision:'var(--ac)',dato:'var(--soft)',persona:'var(--ink)',nota:'var(--bg)'}[n.kind],t={decision:'var(--on)',persona:'var(--bg)'}[n.kind]||'var(--ink)';
+  const pl=n.det?`<g transform="translate(${w-13} ${h-13})"><rect x="-9" y="-9" width="18" height="18" fill="var(--ac)"/><path d="M-5 0H5M0 -5V5" stroke="var(--on)" stroke-width="2"/></g>`:'';
+  const g={paso:`<rect x="${-w}" y="${-h}" width="${n.w}" height="${n.h}" fill="${f}" ${s}/>`,
+    decision:`<polygon points="0,${-h} ${w},0 0,${h} ${-w},0" fill="${f}" ${s}/>`,
+    dato:`<path d="M${-w} ${-h+8}V${h-8}A${w} 8 0 0 0 ${w} ${h-8}V${-h+8}A${w} 8 0 0 0 ${-w} ${-h+8}A${w} 8 0 0 0 ${w} ${-h+8}" fill="${f}" ${s}/>`,
+    persona:`<rect x="${-w}" y="${-h}" width="${n.w}" height="${n.h}" rx="${Math.min(h,30)}" fill="${f}" ${s}/>`,
+    nota:`<path d="M${-w} ${-h}H${w-16}L${w} ${-h+16}V${h}H${-w}ZM${w-16} ${-h}V${-h+16}H${w}" fill="${f}" ${s} stroke-dasharray="5 4"/>`}[n.kind];
+  const di=imp&&imp.d.get(n.id),bd=di?`<circle cx="${-w+(n.kind==='decision'?46:4)}" cy="${-h+(n.kind==='decision'?22:4)}" r="13" fill="var(--ac)" stroke="var(--bg)" stroke-width="2"/><text x="${-w+(n.kind==='decision'?46:4)}" y="${-h+(n.kind==='decision'?27:9)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--on)">${di}</text>`:'';
+  const y0=-(n.tx.length-1)*10+5+(n.kind==='dato'?5:0);
+  return g+pl+bd+n.tx.map((l,i)=>`<text x="0" y="${y0+i*20}" text-anchor="middle" font-size="15.5" font-weight="500" fill="${t}">${esc(l)}</text>`).join('')}
+function groups(p){return p.gr.filter(q=>q.ids.length).map(q=>{
+  const N=p.nodes.filter(n=>q.ids.includes(n.id)),x=Math.min(...N.map(n=>n.x-n.w/2))-14,y=Math.min(...N.map(n=>n.y-n.h/2))-14,X=Math.max(...N.map(n=>n.x+n.w/2))+14,Y=Math.max(...N.map(n=>n.y+n.h/2))+34;
+  p.ex.push([x,y],[X,Y]);
+  return`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" fill="var(--soft)" fill-opacity=".45" stroke="var(--ac)" stroke-dasharray="7 5"/><text x="${x+12}" y="${Y-11}" font-size="14" font-weight="600" fill="var(--ac)">${esc(q.t)}</text>`}).join('')}
+function svg(p,k,W){
+  p.ex=[];const gs=groups(p),es=edges(p);
+  const xs=p.nodes.flatMap(n=>[n.x-n.w/2,n.x+n.w/2]).concat(p.ex.map(q=>q[0])),ys=p.nodes.flatMap(n=>[n.y-n.h/2,n.y+n.h/2]).concat(p.ex.map(q=>q[1]));
+  const x=Math.min(...xs)-24,y=Math.min(...ys)-28,w=Math.max(...xs)+24-x,h=Math.max(...ys)+28-y,z=Math.max(.72,Math.min(1.08,W/w));
+  return`<svg xmlns="http://www.w3.org/2000/svg" data-p="${k}" viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w*z)}" height="${Math.round(h*z)}" font-family="DM Sans, sans-serif"><g class="gs">${gs}</g><g class="es">${es}</g>${p.nodes.map(n=>`<g opacity="${late(n.id)?.22:1}" class="n${sel===n.id?' sel':''}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(Z(n.kind,KW[n.kind])+': '+n.label)}" transform="translate(${n.x} ${n.y})">${shape(n)}</g>`).join('')}</svg>`}
+
+/* Página */
+function look(id){const n=M.nodes.get(id);if(n)return{n,d:cur};for(let i=0;i<docs.length;i++)if(i!==cur){const m=parse(docs[i]).nodes.get(id);if(m)return{n:m,d:i}}}
+function inl(t){return t.split(/(`[^`]+`)/).map(x=>/^`.+`$/.test(x)?`<code>${esc(x.slice(1,-1))}</code>`:rich(x)).join('')}
+function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
+  .replace(/\[\[(.+?)\]\]/g,(_,i)=>{const r=look(i.trim());return r?`<button class="ref${sel===r.n.id?' on':''}" data-ref="${esc(r.n.id)}" data-d="${r.d}">${esc(r.n.label)}</button>`:`<span class="miss" title="${Z('Esta pieza no existe','This piece does not exist')}">${i}</span>`})
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>')}
+function sheet(f='blueprint.svg'){f=f.split('/').pop();if(cur===0&&window.PLANO_BP)return window.PLANO_BP[f]||window.PLANO_BP['blueprint.svg'];const p=f==='codigo.svg'?M.pl.find(q=>q.dep)||M.pl[0]:M.pl[0];if(!p?.nodes.length)return'';const E=new Map();for(const e of p.edges)E.set(e.a+'>'+e.b,{a:e.a,b:e.b,w:1,t:e.label});
+  const u=new Map();p.edges.forEach(e=>u.set(e.b,(u.get(e.b)||0)+1));const todo=(docs[cur].match(/^\s*[-*] \[ \]/gm)||[]).length,no=p.nodes.filter(n=>!n.info).length;
+  return blueprint({name:title(docs[cur]),flow:!p.dep,rooms:p.nodes.map(n=>({id:n.id,label:n.label,kind:n.kind,info:n.info||''})),edges:[...E.values()],
+    notes:[...(no?[M.en?`${no} ${no===1?'piece has':'pieces have'} no explanation yet.`:`${no===1?'Falta explicar 1 pieza':`Faltan explicar ${no} piezas`}.`]:[]),...(todo?[M.en?`${todo} open ${todo===1?'task':'tasks'} in the document.`:`${todo} ${todo===1?'tarea pendiente':'tareas pendientes'} en el documento.`]:[])],
+    stat:M.en?`${p.nodes.length} pieces, ${E.size} links`:`${p.nodes.length} piezas, ${E.size} conexiones`},M.en)}
+function page(){
+  const P=$('page'),sl=[...P.querySelectorAll('figure:not(.bp)')].map(f=>f.scrollLeft),fo=document.activeElement?.dataset?.id;let k=0;
+  const cs=getComputedStyle(P),W=P.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;
+  P.innerHTML=M.out.map(o=>o.y==='h'?`<h${o.n}>${inl(o.t)}</h${o.n}>`:o.y==='p'?`<p>${inl(o.t)}</p>`:o.y==='q'?`<blockquote>${inl(o.t)}</blockquote>`:o.y==='code'?`<pre><code>${esc(o.t.join('\n'))}</code></pre>`:o.y==='ul'?`<ul>${o.i.map(i=>i.c===undefined?`<li>${inl(i.t)}</li>`:`<li class="t"><label><input type="checkbox" data-line="${i.line}"${i.c===' '?'':' checked'}><span>${inl(i.t)}</span></label></li>`).join('')}</ul>`:o.y==='img'?(/(blueprint|codigo)\.svg$/.test(o.u)&&M.pl[0]?.nodes.length?`<figure class="bp"><button data-bp="${esc(o.u)}" aria-label="${Z('Abrir el blueprint','Open the blueprint')}">${sheet(o.u)}</button></figure>`:/^https:/.test(o.u)?`<p><a href="${esc(o.u)}">${esc(o.t||o.u)}</a></p>`:`<p>${esc(o.t||o.u)}</p>`):o.y==='plano'?`<figure>${o.nodes.length?svg(o,k++,W):(k++,'<p style="padding:24px;margin:0">'+Z('Plano vacío. Añade una pieza abajo.','Empty diagram. Add a piece below.')+'</p>')}</figure>${o.err.length?`<p class="err">${o.err.map(esc).join('<br>')}</p>`:''}`:'').join('');
+  P.querySelectorAll('figure:not(.bp)').forEach((f,i)=>f.scrollLeft=sl[i]??(f.scrollWidth-f.clientWidth)/2);
+  if(fo)[...P.querySelectorAll('.n')].find(n=>n.dataset.id===fo)?.focus({preventScroll:true})}
+function color(){
+  const n=sel&&M.nodes.get(sel);let b=false;
+  $('hl').innerHTML=M.L.map((l,i)=>{let h=esc(l);
+    if(/^\s*((```)?plano|fin|end|flechas usa|arrows uses?)\s*$/.test(l)||(b&&/^\s*```\s*$/.test(l))){b=/plano|flechas|arrows/.test(l);h=`<span class="k">${h}</span>`}
+    else if(b)h=h.replace(/^(\s*)(paso|decisi[oó]n|dato|persona|nota|grupo|detalle|info|step|data|person|note|group|detail)(?=\s)/,'$1<span class="k">$2</span>').replace(/-&#62;/g,'<span class="k">-&#62;</span>').replace(/(@-?\d+,-?\d+)\s*$/,'<span class="d">$1</span>');
+    else h=h.replace(/^(#{1,3} .*)$/,'<span class="k">$1</span>').replace(/(\[\[.+?\]\])/g,'<span class="k">$1</span>');
+    return n&&n.line===i?`<span class="on">${h}</span>`:h}).join('\n')+'\n'}
+function bar(){
+  const n=sel&&M.nodes.get(sel);const x=!!walk||!!imp;$('wk').hidden=!walk;$('im').hidden=!imp;$('add').hidden=!!n||x;$('ins').hidden=$('inf').hidden=!n||x;$('msg').classList.toggle('big',x);if(imp){const dp=M.nodes.get(imp.id).b.dep;$('i-f').textContent=dp?Z('Qué usa','What it uses'):Z('Hacia adelante','Forward');$('i-b').textContent=dp?Z('Quién la usa','Who uses it'):Z('Hacia atrás','Backward');$('i-f').setAttribute('aria-pressed',imp.dir>0);$('i-b').setAttribute('aria-pressed',imp.dir<0)}
+  if(n){if(document.activeElement!==$('name'))$('name').value=n.label;if(document.activeElement!==$('inf'))$('inf').value=n.info||'';$('kind').value=n.kind;$('deep').hidden=!n.det}
+  $('link').setAttribute('aria-pressed',!!from);$('undo').disabled=pos<1;$('redo').disabled=pos>=hist.length-1;
+  $('msg').textContent=imp&&n?tell():walk&&n?`${walk.i+1} ${Z('de','of')} ${walk.ids.length}. ${n.label}: ${n.info||cites(n.id)[0]||Z('todavía no tiene explicación.','not explained yet.')}`:from?Z('Toca la pieza de destino.','Tap the piece it goes to.'):n?Z('Arrastra la pieza o cambia su nombre: el texto se actualiza.','Drag the piece or change its name: the text updates.'):Z('Toca una pieza para editarla. ','Tap a piece to edit it. ')+(window.PLANO_DOCS?Z('Copia generada: para cambios que duren, edita ','Generated copy: for lasting changes, edit ')+(window.PLANO_DOC||'ARQUITECTURA.md')+'.':Z('Prototipo con ejemplos; se guarda en este navegador.','Saved only in this browser.'))}
+function draw(){
+  M=parse(docs[cur]);if(sel&&!M.nodes.has(sel))sel=from=walk=imp=null;if(imp)imp.d=reach(imp.id,imp.dir);
+  if($('ta').value!==docs[cur])$('ta').value=docs[cur];
+  $('docs').innerHTML=docs.map((d,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(title(d))}</option>`).join('');
+  color();page();bar()}
+function save(){if(window.PLANO_DOCS)return;try{localStorage.setItem(KEY,JSON.stringify({docs,cur,v:7}))}catch{}}
+function set(t,k=''){
+  if(t===docs[cur])return;const now=Date.now();docs[cur]=t;
+  if(k&&k===last.k&&now-last.t<900&&pos===hist.length-1&&pos>0)hist[pos]=t;else{hist=hist.slice(0,pos+1);hist.push(t);if(hist.length>200)hist.shift();pos=hist.length-1}
+  last={k,t:now};draw();save()}
+function open(i){cur=i;sel=from=walk=imp=null;hist=[docs[i]];pos=0;draw();save();$('page').parentNode.scrollTop=0}
+function step(d){if(hist[pos+d]===undefined)return;pos+=d;docs[cur]=hist[pos];last.k='';draw();save()}
+
+/* Cambios del diagrama escritos en el texto */
+const row=n=>`${n.b?.en??M.en?KW[n.kind]:n.kind} ${n.id} "${n.label.replace(/["\n]/g,'')}"${n.at?` @${n.at[0]},${n.at[1]}`:''}`;
+function edit(id,o,k){const n={...M.nodes.get(id),...o},L=[...M.L];L[n.line]=row(n);set(L.join('\n'),k)}
+function add(kind,after){
+  const L=[...M.L];let p=after?M.nodes.get(after).b:M.pl[M.pl.length-1],i=1;const en=p?p.en:M.en,kn=en?KW[kind]:kind;while(look(kn+i))i++;
+  const id=kn+i,n={kind,id,b:{en},label:(en?{paso:'New step',decision:'Yes or no?',dato:'New data',persona:'Person',nota:'Note'}:{paso:'Nuevo paso',decision:'¿Sí o no?',dato:'Nuevo dato',persona:'Persona',nota:'Nota'})[kind]};
+  if(!p)L.push('','plano',row(n),en?'end':'fin','');
+  else{const at=p.nodes.length?p.nodes[p.nodes.length-1].line+1:p.line+1;const E=p.end;if(after)L.splice(E,0,`${after} -> ${id}`);L.splice(at,0,row(n))}
+  sel=id;from=null;set(L.join('\n'));$('name').value=n.label;
+  if(matchMedia('(pointer:fine)').matches)$('name').select();
+  seen(id)}
+function seen(id){[...document.querySelectorAll('.n')].find(n=>n.dataset.id===id)?.scrollIntoView({block:'center',inline:'center'})}
+function del(id){const p=M.nodes.get(id).b,L=[];M.L.forEach((l,i)=>{
+  if(i===M.nodes.get(id).line)return;
+  if(i>p.line&&i<p.end){const q=l.match(GL),d=l.match(DL)||l.match(IL);if(d&&d[1]===id)return;if(q){const k=q[2].split(/[\s,]+/).filter(x=>x&&x!==id);if(k.length)L.push(`${p.en?'group':'grupo'} "${q[1]}" : ${k.join(', ')}`);return}}
+  const m=i>p.line&&i<p.end&&!NL.test(l)&&l.match(EL);if(!m)return L.push(l);
+  const ids=m[1].split('->').map(s=>s.trim());if(!ids.includes(id))return L.push(l);
+  let g=[];for(const x of[...ids,id]){if(x===id){if(g.length>1)L.push(g.join(' -> ')+(m[2]?' : '+m[2]:''));g=[]}else g.push(x)}});
+  sel=from=null;set(L.join('\n'))}
+function pick(id){
+  if(imp){imp.id=sel=id;return draw()}
+  if(walk){walk.i=walk.ids.indexOf(id);return go(0)}
+  if(from){const a=M.nodes.get(from),b=M.nodes.get(id);
+    if(from===id||a.b!==b.b){from=null;return draw()}
+    const L=[...M.L];if(!a.b.edges.some(e=>e.a===from&&e.b===id))L.splice(a.b.end,0,`${from} -> ${id}`);sel=from;from=null;const t=L.join('\n');return t===docs[cur]?draw():set(t)}
+  sel=id;document.activeElement===$('name')&&$('name').blur();draw()}
+
+/* Recorrido y contexto para IA */
+const plain=t=>t.replace(/\[\[(.+?)\]\]/g,(_,i)=>look(i.trim())?.n.label||i).replace(/[*`]/g,'');
+function said(m,id){return m.out.flatMap(o=>o.y==='p'||o.y==='q'?[o.t]:o.y==='ul'?o.i.map(i=>i.t):[]).flatMap(t=>t.split(/(?<=[.!?])\s+/)).filter(t=>t.includes(`[[${id}]]`))}
+const cites=id=>said(M,id).map(plain);
+function go(d){walk.i=Math.max(0,Math.min(walk.ids.length-1,walk.i+d));sel=walk.ids[walk.i];from=null;draw();$('w-b').disabled=!walk.i;$('w-n').disabled=walk.i===walk.ids.length-1;seen(sel)}
+function ctx(id){
+  const one=n=>`${n.id}: ${n.label}${n.kind==='paso'?'':` [${Z(n.kind,KW[n.kind])}]`}${n.info?' = '+n.info:''}${n.det?` (${Z('detalle','detail')}: ${n.det})`:''}`,ed=e=>`${e.a}>${e.b}${e.label?` (${e.label})`:''}`,h=`# ${title(docs[cur])}\n(a>b: a ${M.pl[0]?.dep?Z('usa','uses'):Z('conecta con','leads to')} b)`;
+  if(id){const p=M.nodes.get(id).b,E=p.edges.filter(e=>e.a===id||e.b===id),v=[...new Set(E.flatMap(e=>[e.a,e.b]))].filter(x=>x!==id),G=p.gr.filter(q=>q.ids.includes(id));
+    return[h,one(M.nodes.get(id)),...v.map(x=>one(M.nodes.get(x))),E.length?Z('flujo: ','flow: ')+E.map(ed).join('; '):'',...G.map(q=>Z('grupo: ','group: ')+q.t),...said(M,id).map(t=>'- '+t.replace(/[*`]/g,''))].filter(Boolean).join('\n')}
+  return[h,...M.out.map(o=>o.y==='h'?(o.n===1?'':'#'.repeat(o.n)+' '+o.t):o.y==='p'||o.y==='q'?o.t.replace(/\*\*/g,''):o.y==='ul'?o.i.filter(i=>!/x/i.test(i.c||'')).map(i=>(i.c===' '?Z('pendiente: ','to do: '):'- ')+i.t.replace(/\*\*/g,'')).join('\n'):o.y==='code'?o.t.join('\n'):o.y==='plano'?[...o.nodes.map(one),o.edges.length?Z('flujo: ','flow: ')+o.edges.map(ed).join('; '):'',...o.gr.map(q=>`${Z('grupo','group')} ${q.t}: ${q.ids.join(', ')}`)].filter(Boolean).join('\n'):'')].filter(Boolean).join('\n')}
+function reach(id,dir){const d=new Map([[id,0]]),q=[id],E=M.nodes.get(id).b.edges;while(q.length){const a=q.shift();for(const e of E){const[x,y]=dir>0?[e.a,e.b]:[e.b,e.a];if(x===a&&!d.has(y)){d.set(y,d.get(a)+1);q.push(y)}}}return d}
+function tell(){const n=M.nodes.get(imp.id),dep=n.b.dep,af=dep?imp.dir<0:imp.dir>0,L=[...imp.d].slice(1).map(([i,d])=>`${M.nodes.get(i).label} (${d})`),c=cites(imp.id).length;
+  const c2=c&&af;if(LG==='en')return(L.length?af?`If “${n.label}” changes, check: ${L.join(', ')}.`:dep?`“${n.label}” uses: ${L.join(', ')}.`:`“${n.label}” is reached from: ${L.join(', ')}.`:dep?(af?`No drawn piece uses “${n.label}”.`:`“${n.label}” uses no other drawn piece.`):imp.dir>0?`“${n.label}” is an end: no arrow leaves it.`:`“${n.label}” is a start: no arrow reaches it.`)+(c2?` It is also mentioned in ${c} ${c===1?'sentence':'sentences'}.`:'');
+  return(L.length?af?`Si cambia “${n.label}”, revisa: ${L.join(', ')}.`:dep?`“${n.label}” usa: ${L.join(', ')}.`:`A “${n.label}” se llega desde: ${L.join(', ')}.`:dep?(af?`Ninguna pieza dibujada usa “${n.label}”.`:`“${n.label}” no usa otras piezas dibujadas.`):imp.dir>0?`“${n.label}” es un final: ninguna flecha sale hacia otra pieza.`:`“${n.label}” es un inicio: ninguna flecha llega aquí.`)+(c&&af?` También se nombra en ${c} ${c===1?'frase':'frases'} del texto.`:'')}
+function chain(){const p=M.nodes.get(imp.id).b,E=p.edges.filter(e=>imp.d.has(e.a)&&imp.d.has(e.b));
+  return[`# ${title(docs[cur])}`,`(a>b: a ${p.dep?Z('usa','uses'):Z('conecta con','leads to')} b)`,`${(p.dep?imp.dir<0:imp.dir>0)?Z('alcance de cambiar','reach of changing'):p.dep?Z('usa','uses'):Z('origen de','origin of')}: ${imp.id}`,...[...imp.d].map(([i,d])=>{const n=M.nodes.get(i);return`${d} ${i}: ${n.label}${n.info?' = '+n.info:''}`}),E.length?Z('flujo: ','flow: ')+E.map(e=>`${e.a}>${e.b}${e.label?` (${e.label})`:''}`).join('; '):'',...said(M,imp.id).map(t=>'- '+t.replace(/[*`]/g,''))].filter(Boolean).join('\n')}
+const tok=t=>Math.max(1,Math.round(t.length/40)*10);
+async function forAI(id){const t=imp?chain():!id&&cur===0&&window.PLANO_IA||ctx(id);try{await navigator.clipboard.writeText(t);$('msg').textContent=Z(`Copiado: unos ${tok(t)} tokens, contra ${tok(docs[cur])} del texto completo (estimación).`,`Copied: about ${tok(t)} tokens, against ${tok(docs[cur])} for the full text (estimate).`)}catch{$('msg').textContent=Z('El navegador no permitió copiar.','The browser did not allow copying.')}}
+function info(id,t){const n=M.nodes.get(id),L=[...M.L];t=t.replace(/\n/g,' ').trimStart();if(n.il!==undefined)L.splice(n.il,1,...(t?[`info ${id} : ${t}`]:[]));else if(t)L.splice(n.line+1,0,`info ${id} : ${t}`);set(L.join('\n'),'i'+id)}
+
+let g=null;const P=$('page');
+P.addEventListener('pointerdown',e=>{const n=e.target.closest?.('.n');if(!n||e.button)return;
+  const s=n.ownerSVGElement,id=n.dataset.id,m=M.nodes.get(id);g={s,n,id,m,p:M.pl[+s.dataset.p],x:e.clientX,y:e.clientY,ox:m.x,oy:m.y,k:s.viewBox.baseVal.width/s.getBoundingClientRect().width,can:!from&&!walk&&!imp&&(e.pointerType==='mouse'||sel===id),mv:false,pid:e.pointerId}});
+addEventListener('pointermove',e=>{if(!g||!g.can||e.pointerId!==g.pid)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.mv&&Math.hypot(dx,dy)<5)return;if(!g.mv){g.mv=true;try{g.s.setPointerCapture(g.pid)}catch{}}
+  g.m.x=Math.round((g.ox+dx*g.k)/4)*4;g.m.y=Math.round((g.oy+dy*g.k)/4)*4;
+  g.n.setAttribute('transform',`translate(${g.m.x} ${g.m.y})`);g.p.ex=[];g.s.querySelector('.gs').innerHTML=groups(g.p);g.s.querySelector('.es').innerHTML=edges(g.p)});
+let skip=false;
+addEventListener('pointerup',()=>{const q=g;g=null;if(q&&q.mv){skip=true;setTimeout(()=>skip=false,0);sel=q.id;edit(q.id,{at:[q.m.x,q.m.y]})}});
+addEventListener('pointercancel',()=>{if(g&&g.mv)draw();g=null});
+P.addEventListener('click',e=>{if(skip)return;const n=e.target.closest('.n');if(n)return pick(n.dataset.id);
+  const r=e.target.closest('.ref');if(r){const id=r.dataset.ref;if(+r.dataset.d!==cur)open(+r.dataset.d);sel=id;from=null;draw();return seen(id)}
+  if(e.target.closest('figure')&&(sel||from)&&!walk&&!imp){sel=from=null;draw()}});
+P.addEventListener('change',e=>{const i=e.target.dataset.line;if(i===undefined)return;const L=[...M.L];L[i]=L[i].replace(/\[[ xX]\]/,e.target.checked?'[x]':'[ ]');set(L.join('\n'))});
+P.addEventListener('keydown',e=>{const n=e.target.closest('.n');if(!n)return;const id=n.dataset.id,m=M.nodes.get(id),a={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
+  if(a){e.preventDefault();sel=id;edit(id,{at:[m.x+a[0],m.y+a[1]]},'m'+id)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id)}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del(id)}else if(e.key==='Escape'){sel=from=null;draw()}});
+$('ta').addEventListener('input',e=>set(e.target.value,'t'));
+$('name').addEventListener('input',e=>sel&&edit(sel,{label:e.target.value.replace(/["\n]/g,'')||sel},'n'+sel));
+$('name').addEventListener('keydown',e=>e.key==='Enter'&&e.target.blur());
+$('inf').addEventListener('input',e=>sel&&info(sel,e.target.value));$('inf').addEventListener('keydown',e=>e.key==='Enter'&&e.target.blur());
+$('ai').onclick=()=>forAI();$('ai1').onclick=()=>forAI(sel);
+$('tour').onclick=()=>{const ids=M.pl.flatMap(p=>[...p.nodes].sort((a,b)=>a.y-b.y||a.x-b.x).map(n=>n.id));if(!ids.length)return $('msg').textContent=Z('No hay piezas que recorrer.','There are no pieces to tour.');walk={ids,set:new Set(ids),i:0};go(0)};
+$('w-n').onclick=()=>go(1);$('w-b').onclick=()=>go(-1);$('w-x').onclick=()=>{walk=sel=null;draw()};
+$('imp').onclick=()=>{imp={id:sel,dir:M.nodes.get(sel).b.dep?-1:1,d:new Map()};from=null;draw()};$('i-f').onclick=()=>{imp.dir=1;draw()};$('i-b').onclick=()=>{imp.dir=-1;draw()};$('i-c').onclick=()=>forAI();$('i-x').onclick=()=>{imp=null;draw()};
+$('kind').addEventListener('change',e=>edit(sel,{kind:e.target.value}));
+$('deep').onclick=()=>{const i=docs.findIndex(d=>title(d)===M.nodes.get(sel).det);if(i>=0)open(i)};$('next').onclick=()=>add('paso',sel);$('del').onclick=()=>del(sel);$('close').onclick=()=>{sel=from=null;draw()};
+$('link').onclick=()=>{from=from?null:sel;draw()};
+$('add').addEventListener('click',e=>e.target.dataset.add&&add(e.target.dataset.add));
+$('tidy').onclick=()=>{const L=[...M.L];for(const n of M.nodes.values())L[n.line]=row({...n,at:null});set(L.join('\n'));$('msg').textContent=Z('Piezas ordenadas. Puedes deshacer.','Pieces tidied. You can undo.')};
+$('svg').onclick=async()=>{const s=P.querySelector('svg');if(!s)return $('msg').textContent=Z('No hay ningún plano que copiar.','There is no diagram to copy.');
+  const b=document.createElement('i');document.body.append(b);let t=s.outerHTML.replace(/var\((--\w+)\)/g,(_,v)=>{b.style.color=`var(${v})`;return getComputedStyle(b).color});b.remove();
+  try{await navigator.clipboard.writeText(t);$('msg').textContent=Z('SVG copiado.','SVG copied.')}catch{$('msg').textContent=Z('El navegador no permitió copiar.','The browser did not allow copying.')}};
+$('docs').onchange=e=>open(+e.target.value);
+/* Crear: pasos, plantillas e IA */
+const TP=Z([['Proceso','Quién participa, qué pasos sigue y qué puede salir mal.',`# Nombre del proceso
+
+Sirve para… Empieza con [[inicio]] y termina en [[listo]].
+
+plano
+persona inicio "Quién lo inicia"
+paso hacer "Primer paso"
+decision ok "¿Está bien?"
+paso corregir "Corregir"
+dato listo "Resultado"
+inicio -> hacer -> ok
+ok -> listo : sí
+ok -> corregir : no
+corregir -> hacer
+fin
+
+## Qué puede salir mal
+
+- [ ] Escribe aquí el primer riesgo
+`],['Sistema o app','Partes, datos, servicios externos y decisiones.',`# Nombre del sistema
+
+Qué hace y para quién, en una frase.
+
+plano
+persona usuario "Quién lo usa"
+paso interfaz "Interfaz"
+paso logica "Lógica"
+dato base "Base de datos"
+nota externo "Servicio externo"
+usuario -> interfaz -> logica -> base
+logica -> externo
+grupo "Lo que construimos" : interfaz, logica, base
+fin
+
+## Decisiones
+
+### Primera decisión
+
+- **Decisión:**
+- **Motivo:**
+- **Alternativas descartadas:**
+- **Costo:**
+
+## Pendientes
+
+- [ ] Lo que falta validar
+`],['Decisión','Opciones comparadas y por qué se eligió una.',`# Qué hay que decidir
+
+El problema, en dos frases.
+
+plano
+decision tema "¿Qué elegimos?"
+paso a "Opción A"
+paso b "Opción B"
+info a : Su mayor ventaja y su costo
+info b : Su mayor ventaja y su costo
+tema -> a
+tema -> b
+fin
+
+## Elegimos
+
+Escribe la opción y el motivo. Cita la que ganó: [[a]].
+
+## Cuándo revisarla
+
+La señal que haría cambiar de idea.
+`]],[['Process','Who takes part, the steps and what can go wrong.',`# Process name
+
+It is for… It starts with [[start]] and ends in [[ready]].
+
+plano
+person start "Who starts it"
+step first "First step"
+decision ok "Is it right?"
+step fix "Fix it"
+data ready "Result"
+start -> first -> ok
+ok -> ready : yes
+ok -> fix : no
+fix -> first
+end
+
+## What can go wrong
+
+- [ ] Write the first risk here
+`],['System or app','Parts, data, external services and decisions.',`# System name
+
+What it does and for whom, in one sentence.
+
+plano
+person user "Who uses it"
+step interface "Interface"
+step logic "Logic"
+data base "Database"
+note external "External service"
+user -> interface -> logic -> base
+logic -> external
+group "What we build" : interface, logic, base
+end
+
+## Decisions
+
+### First decision
+
+- **Decision:**
+- **Reason:**
+- **Rejected alternatives:**
+- **Cost:**
+
+## Open questions
+
+- [ ] What still needs checking
+`],['Decision','Options compared and why one was chosen.',`# What needs deciding
+
+The problem, in two sentences.
+
+plano
+decision topic "What do we choose?"
+step a "Option A"
+step b "Option B"
+info a : Its main advantage and its cost
+info b : Its main advantage and its cost
+topic -> a
+topic -> b
+end
+
+## We choose
+
+Write the option and the reason. Cite the winner: [[a]].
+
+## When to review it
+
+The sign that would change our minds.
+`]]);
+const SPEC=Z(`Escribe un documento en formato Plano: Markdown simple con diagramas. Responde solo con el documento, dentro de un bloque de código.
+
+Formato:
+# Título (uno solo, primera línea)
+Texto con **negrita**, listas "- ", tareas "- [ ] ". Sin tablas, imágenes ni HTML.
+Un diagrama va entre dos líneas que dicen solo plano y fin. Dentro, una instrucción por línea:
+persona|paso|decision|dato|nota id "Nombre visible"
+info id : qué hace, en una frase
+a -> b : texto opcional
+grupo "Nombre" : id1, id2
+En los párrafos cita piezas con [[id]].
+
+Reglas:
+- id corto, sin espacios ni tildes, único en todo el documento. Conserva los que ya existen.
+- Crea cada pieza antes de usarla. Las flechas y grupos solo unen piezas del mismo plano.
+- Máximo 10 piezas por plano y nombres de hasta 4 palabras. Si no cabe, usa otro plano.
+- Agrega info a cada pieza importante. No uses posiciones "@".
+- No inventes: lo que no sepas va como "- [ ] Por confirmar: ...".
+- Orden sugerido: resumen, vista general, recorridos, decisiones, pendientes.`,`Write a document in Plano format: simple Markdown with diagrams. Reply only with the document, inside a code block.
+
+Format:
+# Title (only one, first line)
+Text with **bold**, lists "- ", tasks "- [ ] ". No tables, images or HTML.
+A diagram goes between two lines that say only plano and end. Inside, one instruction per line:
+person|step|decision|data|note id "Visible name"
+info id : what it does, in one sentence
+a -> b : optional text
+group "Name" : id1, id2
+In paragraphs, cite pieces with [[id]].
+
+Rules:
+- Short id, no spaces or accents, unique in the whole document. Keep the ones that already exist.
+- Create each piece before using it. Arrows and groups only join pieces of the same diagram.
+- At most 10 pieces per diagram and names of up to 4 words. If it does not fit, use another diagram.
+- Add info to every important piece. Do not use "@" positions.
+- Do not invent: what you do not know goes as "- [ ] To confirm: ...".
+- Suggested order: summary, overview, walkthroughs, decisions, open questions.`);
+const D=$('dlg'),tab=t=>{for(const k of['pasos','plan','ia'])$('d-'+k).hidden=k!==t;D.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+const addDoc=t=>{docs.push(t);D.close();view('doc');open(docs.length-1)};
+const slug=(t,u)=>{const w=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||['paso'],b=(w.filter(x=>x.length>3)[0]||w[0]).slice(0,14);let i=b,n=2;while(u.has(i)||/^(plano|fin|end)$/.test(i))i=b+n++;u.add(i);return i};
+$('new').onclick=()=>{tab('pasos');D.showModal()};$('dx').onclick=()=>D.close();
+D.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)tab(t.dataset.t);const p=e.target.closest('[data-p]');if(p)addDoc(TP[p.dataset.p][2])});
+$('tpl').innerHTML=TP.map((t,i)=>`<button data-p="${i}"><b>${t[0]}</b>${t[1]}</button>`).join('')+'<button id="blank"><b>'+Z('En blanco','Blank')+'</b>'+Z('Un título y una pieza.','A title and one piece.')+'</button>';
+$('blank').onclick=()=>addDoc(Z('# Documento nuevo\n\nEscribe aquí de qué se trata. Empieza en [[inicio]].\n\nplano\npaso inicio "Primer paso"\nfin\n','# New document\n\nWrite here what it is about. It starts at [[start]].\n\nplano\nstep start "First step"\nend\n'));
+$('p-ok').onclick=()=>{const u=new Set(),L=$('p-l').value.split('\n').map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').replace(/"/g,'').trim()).filter(Boolean);if(!L.length)return $('p-l').focus();
+  const N=L.map(t=>({t,q:/\?$/.test(t),id:slug(t,u)}));
+  addDoc(`# ${$('p-t').value.trim()||Z('Documento nuevo','New document')}\n\n${Z('Empieza en','It starts at')} [[${N[0].id}]] ${Z('y termina en','and ends at')} [[${N[N.length-1].id}]].\n\nplano\n${N.map(n=>`${n.q?'decision':Z('paso','step')} ${n.id} "${n.t}"`).join('\n')}\n${N.slice(1).map((n,i)=>`${N[i].id} -> ${n.id}${N[i].q?Z(' : sí',' : yes'):''}`).join('\n')}\n${Z('fin','end')}\n`);$('p-t').value=$('p-l').value='';$('msg').textContent=Z('Diagrama creado. Toca una pieza para seguir.','Diagram created. Tap a piece to go on.')};
+const say=(t)=>{$('a-s').hidden=!t;$('a-s').textContent=t};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{say(Z('El navegador no permitió copiar.','The browser did not allow copying.'))}};
+$('a-c').onclick=()=>copy(SPEC+`\n\n${Z('Pedido','Request')}: ${$('a-q').value.trim()||Z('documenta lo que te comparto a continuación.','document what I share next.')}`+($('a-e').checked?`\n\n${Z('Documento actual, devuélvelo completo con los cambios','Current document, return it in full with the changes')}:\n\n${docs[cur]}`:''),Z('Instrucciones copiadas. Pégalas en tu IA y vuelve con la respuesta.','Instructions copied. Paste them into your AI and come back with the answer.'));
+let got='',bad=[];
+const clean=t=>{t=t.replace(/\r/g,'').trim();const f=t.match(/^(`{3,})[^\n]*\n([\s\S]*)\n\1\s*$/m);if(f&&/^#\s/m.test(f[2]))t=f[2];const i=t.search(/^#\s/m);return(i>0?t.slice(i):t).trim()+'\n'};
+$('a-r').addEventListener('input',e=>{const v=e.target.value;got='';bad=[];$('a-f').hidden=true;$('a-n').disabled=true;$('a-x').hidden=true;if(!v.trim())return say('');
+  got=clean(v);const m=parse(got),n=m.nodes.size;if(!/^#\s/.test(got))bad.push(Z('Falta el título: la primera línea debe ser "# Título".','Missing title: the first line must be "# Title".'));if(!m.pl.length)bad.push(Z('No hay ningún diagrama entre "plano" y "fin".','There is no diagram between "plano" and "end".'));bad.push(...m.pl.flatMap(p=>p.err));
+  for(const[,i]of got.replace(/`[^`]*`/g,'').matchAll(/\[\[(.+?)\]\]/g))if(!m.nodes.has(i.trim())&&!look(i.trim()))bad.push(`[[${i}]] ${Z('cita una pieza que no existe.','cites a piece that does not exist.')}`);
+  say(LG==='en'?(bad.length?`${bad.length} ${bad.length===1?'thing':'things'} to fix: ${bad.slice(0,3).join(' ')}`:`Ready: “${title(got)}”, with ${n} pieces and ${m.pl.reduce((a,p)=>a+p.edges.length,0)} links.`):bad.length?`Hay ${bad.length} ${bad.length===1?'detalle':'detalles'} por corregir: ${bad.slice(0,3).join(' ')}`:`Listo: “${title(got)}”, con ${n} piezas y ${m.pl.reduce((a,p)=>a+p.edges.length,0)} conexiones.`);
+  $('a-f').hidden=!bad.length;$('a-n').disabled=!n;$('a-x').hidden=!n});
+$('a-f').onclick=()=>copy(Z('Corrige el documento Plano y devuélvelo completo en un bloque de código. Errores:\n','Fix the Plano document and return it in full inside a code block. Errors:\n')+bad.map(b=>'- '+b).join('\n'),Z('Errores copiados. Pégaselos a la misma IA.','Errors copied. Paste them into the same AI.'));
+const done=()=>{$('a-r').value='';say('');$('a-n').disabled=true;$('a-x').hidden=$('a-f').hidden=true};
+$('a-n').onclick=()=>{addDoc(got);done()};$('a-x').onclick=()=>{D.close();sel=from=walk=imp=null;set(got);done();$('msg').textContent=Z('Documento reemplazado. Puedes deshacer.','Document replaced. You can undo.')};
+let kt=0;$('kill').onclick=e=>{const b=e.target;if(Date.now()-kt>4000){kt=Date.now();b.textContent=Z('Toca otra vez para borrar','Tap again to delete');setTimeout(()=>b.textContent=Z('Borrar documento','Delete document'),4000);return}kt=0;b.textContent=Z('Borrar documento','Delete document');docs.splice(cur,1);if(!docs.length)docs.push(Z('# Documento nuevo\n','# New document\n'));open(Math.min(cur,docs.length-1))};
+$('man').onclick=()=>{let i=docs.findIndex(d=>title(d)===title(MANZ));if(i<0)i=docs.push(MANZ)-1;view('doc');open(i)};
+$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();step(e.key.toLowerCase()==='y'||e.shiftKey?1:-1)}});
+const view=v=>{document.body.dataset.v=v;$('t-doc').setAttribute('aria-pressed',v==='doc');$('t-src').setAttribute('aria-pressed',v==='src');if(M)draw()};
+$('t-doc').onclick=()=>view('doc');$('t-src').onclick=()=>view('src');
+const start=d=>{let s=window.PLANO_DOCS?{docs:window.PLANO_DOCS,cur:0,v:9}:d&&d.docs?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  docs=Array.isArray(s?.docs)&&s.docs.length&&s.docs.every(x=>typeof x==='string')?s.docs:[...Z(EX,EX_EN)];let c=s?.cur|0;if(!((s?.v|0)>1)){c=Z(docs.length,0);docs=[...docs,...Z(ARQ,[])]}if(!((s?.v|0)>2)){c=docs.length;docs=[...docs,MANZ]}else if(s.v<7){const O={"Arquitectura de NEXUS OS": [1651], "NEXUS OS en Android": [576], "Manual de Plano": [4162, 4849, 5313, 5875]};docs=docs.map(d=>{const t=title(d),n=[...ARQ,MAN].find(x=>title(x)===t);return n&&O[t].includes(d.length)?n:n===MAN?d.replace(/^# .*/m,'# Manual de Plano (tu copia)'):d})}view('doc');open(Math.min(c,docs.length-1));
+  let w=0;const ro=new ResizeObserver(()=>{const c=P.clientWidth;if(c&&Math.abs(c-w)>4&&!g){w=c;page()}});ro.observe(P)};
+/* Interfaz en inglés */
+const EN={'Nuevo':'New','Documento':'Document','Texto':'Text',' Manual':' Manual','Nuevo documento':'New document','Cerrar':'Close','Con pasos':'From steps','Plantilla':'Template','Con IA':'With AI','¿Qué vas a explicar?':'What will you explain?','Un paso por línea':'One step per line','Si una línea termina en “?”, se dibuja como decisión.':'A line ending in “?” is drawn as a decision.','Crear diagrama':'Create diagram','1. Dile qué quieres documentar':'1. Say what to document','Mejorar el documento que tengo abierto':'Improve the document I have open','Copiar instrucciones':'Copy instructions','2. Pégalas en tu IA, junto al código o las notas que necesite.':'2. Paste them into your AI, with any code or notes it needs.','3. Pega aquí su respuesta':'3. Paste its answer here','Copiar errores para la IA':'Copy errors for the AI','Crear documento':'Create document','Reemplazar el abierto':'Replace the open one','Hacia adelante':'Forward','Hacia atrás':'Backward','Copiar para IA':'Copy for AI','Salir':'Exit','Anterior':'Back','Siguiente':'Next','Recorrer':'Tour','+ Paso':'+ Step','+ Decisión':'+ Decision','+ Dato':'+ Data','+ Persona':'+ Person','+ Nota':'+ Note','Ordenar':'Tidy','Copiar SVG':'Copy SVG','Borrar documento':'Delete document','Ver detalle':'See detail','Impacto':'Impact','Conectar':'Connect','Paso':'Step','Decisión':'Decision','Dato':'Data','Persona':'Person','Nota':'Note','Borrar':'Delete','Listo':'Done','Descargar SVG':'Download SVG',
+'Documento abierto':'Open document','Deshacer':'Undo','Rehacer':'Redo','Abrir el manual':'Open the manual','Texto del documento':'Document text','Nombre de la pieza':'Piece name','Tipo de pieza':'Piece type','Qué hace esta pieza':'What this piece does','Qué hace, en una frase':'What it does, in one sentence','Cómo pedir vacaciones':'How to request time off','Elegir las fechas\nAvisar al equipo\n¿Lo aprueban?\nRegistrar los días':'Choose the dates\nTell the team\nIs it approved?\nRecord the days','Explica cómo funciona el inicio de sesión de mi app':'Explain how sign-in works in my app','Ampliar o reducir':'Zoom in or out'};
+document.documentElement.lang=LG;$('lang').hidden=!!window.PLANO_DOCS;$('lang').textContent=Z('EN','ES');$('lang').setAttribute('aria-label',Z('Switch to English','Cambiar a español'));
+if(LG==='en'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.data.replace(/\n$/,'');if(!/SCRIPT|STYLE/.test(n.parentNode.nodeName)&&EN[k])n.data=EN[k]}
+  document.querySelectorAll('[aria-label],[placeholder]').forEach(e=>{for(const a of['aria-label','placeholder']){const v=e.getAttribute(a);if(v&&EN[v])e.setAttribute(a,EN[v])}});
+  document.querySelector('.hint').innerHTML='<code>step id "Name"</code> creates a piece, <code>a -> b : text</code> connects it, <code>[[id]]</code> cites it and <code>group "Name" : a, b</code> encloses them.'}
+$('lang').onclick=()=>{try{localStorage.setItem(KEY0,Z('en','es'))}catch{}const u=new URL(location.href);u.searchParams.set('lang',Z('en','es'));location.href=u};
+/* Blueprint */
+let BF;const BD=$('bpd'),showBP=f=>{BF=typeof f==='string'?f:undefined;const v=sheet(BF);if(!v)return $('msg').textContent=Z('Primero crea un diagrama.','Create a diagram first.');$('bp-v').innerHTML=v;$('bp-v').classList.toggle('fit',innerWidth<700);BD.showModal();$('bp-v').scrollTo(0,0)};
+$('bp').onclick=showBP;P.addEventListener('click',e=>{const q=e.target.closest('[data-bp]');q&&showBP(q.dataset.bp)});$('bp-x').onclick=()=>BD.close();$('bp-i').onclick=async()=>{sel=null;await forAI();$('bp-i').textContent=$('msg').textContent.startsWith(Z('Copiado','Copied'))?Z('Copiado','Copied'):Z('No se pudo copiar','Could not copy');setTimeout(()=>$('bp-i').textContent=Z('Copiar para IA','Copy for AI'),2500)};$('bp-z').onclick=()=>$('bp-v').classList.toggle('fit');
+$('bp-d').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([sheet(BF)],{type:'image/svg+xml'}));a.href=u;a.download=(title(docs[cur]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'plano')+'-blueprint.svg';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+start();
+}
+
+</script>
+</body></html>

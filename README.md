@@ -77,7 +77,7 @@ El idioma sigue al README, español o inglés. Para elegirlo, agrega `--lang es`
 
 ## Desarrollo
 
-No tiene dependencias. `npm test` arma `dist/plano.mjs` y corre las pruebas. Sube también `dist/`, porque es lo que se instala.
+No tiene dependencias. `npm test` arma `dist/plano.mjs` y corre las pruebas; `npm run mapa` actualiza el [mapa de Plano](ARQUITECTURA.md), hecho con Plano. Sube también `dist/`, porque es lo que se instala.
 
 - `src/plano.mjs`: lectura del código, documento y comandos
 - `src/servicios.js`: detección de servicios
