@@ -280,11 +280,11 @@ En un proyecto hay dos láminas. La de **servicios** muestra apps, servidores, b
 Plano también puede leer tu código y mantener el mapa solo. Necesitas Node 18 o superior. En la carpeta del proyecto:
 
 \`\`\`
-curl -fsSL https://rck1996.com/plano/plano.mjs -o plano.mjs
-node plano.mjs instalar
+npx github:rck1996/Plano instalar
 \`\`\`
 
 - Crea \`ARQUITECTURA.md\`, que puedes pegar aquí, la lámina \`.plano/blueprint.svg\` y \`.plano/index.html\`, que se abre con el diagrama listo.
+- Con \`--github\` al final, también se actualiza en GitHub para todo tu equipo.
 - Se actualiza en cada commit y conserva lo que escribas: nombres, explicaciones, decisiones y flechas con texto.
 - Deja instrucciones en \`AGENTS.md\` y \`CLAUDE.md\` para que tu IA consulte el mapa antes de abrir archivos.
 - \`node .plano/plano.mjs contexto "pregunta"\` entrega los archivos que importan y las líneas que conviene leer. También están \`impacto\` y \`camino\`.
@@ -482,11 +482,11 @@ Always review the content: Plano checks that it is well written, not that it is 
 Plano can also read your code and keep the map itself. You need Node 18 or later. In the project folder:
 
 \`\`\`
-curl -fsSL https://rck1996.com/plano/plano.mjs -o plano.mjs
-node plano.mjs install
+npx github:rck1996/Plano install
 \`\`\`
 
 - It creates \`ARCHITECTURE.md\`, \`.plano/blueprint.svg\` and \`.plano/index.html\`, which opens with the diagram ready.
+- With \`--github\` at the end, it also updates on GitHub for your whole team.
 - It updates on every commit and keeps what you write: names, explanations, decisions and labelled arrows.
 - It leaves instructions in \`AGENTS.md\` and \`CLAUDE.md\` so your AI checks the map before opening files.
 - \`node .plano/plano.mjs context "question"\` returns the files that matter and the lines worth reading. There are also \`impact\` and \`path\`.

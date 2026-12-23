@@ -13,7 +13,7 @@
   "build.mjs": { "pieza": "raiz", "tam": 2048, "lin": 33, "info": "Arma dist/plano.mjs: un solo archivo con el script, el editor y el dibujo. Uso: node build.mjs" },
   "src/blueprint.js": { "pieza": "src", "tam": 13629, "lin": 69, "info": "Blueprint: dibuja la arquitectura como una lámina de planta. Devuelve un SVG." },
   "src/editor/index.html": { "pieza": "src-editor", "tam": 4998, "lin": 43, "usa": [ "src/blueprint.js", "src/editor/plano.js" ] },
-  "src/editor/plano.js": { "pieza": "src-editor", "tam": 64087, "lin": 962 },
+  "src/editor/plano.js": { "pieza": "src-editor", "tam": 64148, "lin": 962 },
   "src/ia.js": { "pieza": "src", "tam": 6752, "lin": 36, "info": "---------- 3c. La gemela de la lámina, para una IA ----------" },
   "src/plano.mjs": { "pieza": "src", "tam": 54078, "lin": 354, "info": "Plano, https://github.com/rck1996/Plano. Copyright (c) 2026 Erick Beltrán. Licencia MIT." },
   "src/servicios.js": { "pieza": "src", "tam": 28979, "lin": 142, "info": "---------- 3a. Servicios: qué corre, con qué habla y dónde guarda ----------" },
