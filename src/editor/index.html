@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano</title>
+<meta name="description" content="Plano: documentación y diagramas en un mismo archivo de texto. Escribe, dibuja y comparte contexto con una IA.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=DM+Mono&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./plano.css"></head><body>
+<header>
+<h1 class="logo">Plano</h1>
+<select id="docs" aria-label="Documento abierto"></select>
+<button id="new">Nuevo</button>
+<button id="undo" aria-label="Deshacer">↶</button><button id="redo" aria-label="Rehacer">↷</button>
+<button id="man" aria-label="Abrir el manual"><b>?</b><span> Manual</span></button>
+<button id="lang">EN</button>
+<div class="tabs"><button id="t-doc" aria-pressed="true">Documento</button><button id="t-src" aria-pressed="false">Texto</button></div>
+</header>
+<dialog id="dlg" aria-labelledby="dtt"><div class="dh"><h2 id="dtt">Nuevo documento</h2><button id="dx">Cerrar</button></div>
+<div class="dt"><button data-t="pasos">Con pasos</button><button data-t="plan">Plantilla</button><button data-t="ia">Con IA</button></div>
+<div class="dv" id="d-pasos"><label>¿Qué vas a explicar?<input id="p-t" placeholder="Cómo pedir vacaciones"></label><label>Un paso por línea<textarea id="p-l" rows="7" placeholder="Elegir las fechas&#10;Avisar al equipo&#10;¿Lo aprueban?&#10;Registrar los días"></textarea></label><p>Si una línea termina en “?”, se dibuja como decisión.</p><div class="fl"><button class="p" id="p-ok">Crear diagrama</button></div></div>
+<div class="dv" id="d-plan"><div class="tp" id="tpl"></div></div>
+<div class="dv" id="d-ia"><label>1. Dile qué quieres documentar<textarea id="a-q" rows="3" placeholder="Explica cómo funciona el inicio de sesión de mi app"></textarea></label><label class="ck"><input type="checkbox" id="a-e"><span>Mejorar el documento que tengo abierto</span></label><div class="fl"><button class="p" id="a-c">Copiar instrucciones</button></div><p>2. Pégalas en tu IA, junto al código o las notas que necesite.</p><label>3. Pega aquí su respuesta<textarea id="a-r" rows="6"></textarea></label><p class="rs" id="a-s" role="status" hidden></p><div class="fl"><button id="a-f" hidden>Copiar errores para la IA</button><button class="p" id="a-n" disabled>Crear documento</button><button id="a-x" hidden>Reemplazar el abierto</button></div></div>
+</dialog>
+<dialog id="bpd" aria-label="Blueprint"><div class="dh"><h2>Blueprint</h2><div class="fl"><button id="bp-z" aria-label="Ampliar o reducir">±</button><button id="bp-i">Copiar para IA</button><button id="bp-d" class="p">Descargar SVG</button><button id="bp-x">Cerrar</button></div></div><div id="bp-v" tabindex="0"></div></dialog>
+<main>
+<section id="src" aria-label="Texto">
+<div class="sc"><div class="ed"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" aria-label="Texto del documento" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+<p class="hint"><code>paso id "Nombre"</code> crea una pieza, <code>a -> b : texto</code> la conecta, <code>[[id]]</code> la cita y <code>grupo "Nombre" : a, b</code> las encierra.</p>
+</section>
+<section id="doc" aria-label="Documento">
+<div class="sc"><article id="page"></article></div>
+<div id="bar">
+<div id="im" hidden><button id="i-f">Hacia adelante</button><button id="i-b">Hacia atrás</button><button id="i-c">Copiar para IA</button><button id="i-x">Salir</button></div>
+<div id="wk" hidden><button id="w-b">Anterior</button><button id="w-n" class="p">Siguiente</button><button id="w-x">Salir</button></div>
+<div id="add"><button id="tour" class="p">Recorrer</button><button id="ai" class="p">Copiar para IA</button><button id="bp" class="p">Blueprint</button><button data-add="paso">+ Paso</button><button data-add="decision">+ Decisión</button><button data-add="dato">+ Dato</button><button data-add="persona">+ Persona</button><button data-add="nota">+ Nota</button><button id="tidy">Ordenar</button><button id="svg">Copiar SVG</button><button id="kill">Borrar documento</button></div>
+<div id="ins" hidden><input id="name" aria-label="Nombre de la pieza"><button id="deep" class="p">Ver detalle</button><button id="imp">Impacto</button><button id="next">Siguiente</button><button id="link">Conectar</button><select id="kind" aria-label="Tipo de pieza"><option value="paso">Paso<option value="decision">Decisión<option value="dato">Dato<option value="persona">Persona<option value="nota">Nota</select><button id="ai1">Copiar para IA</button><button id="del">Borrar</button><button id="close">Listo</button></div>
+<input id="inf" hidden aria-label="Qué hace esta pieza" placeholder="Qué hace, en una frase">
+<p id="msg" role="status"></p>
+</div>
+</section>
+</main>
+<script src="../blueprint.js"></script>
+<script src="./plano.js"></script>
+</body></html>

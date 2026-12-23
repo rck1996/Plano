@@ -1,0 +1,17 @@
+{
+  "name": "@rck1996/plano",
+  "version": "0.1.0",
+  "description": "El mapa de tu proyecto, para personas y para IA. Lee el código, dibuja la arquitectura y la mantiene al día.",
+  "type": "module",
+  "bin": { "plano": "dist/plano.mjs" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test"
+  },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/rck1996/plano.git" },
+  "homepage": "https://rck1996.com/plano/",
+  "author": "RCK1996",
+  "license": "UNLICENSED"
+}
