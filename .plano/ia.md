@@ -4,7 +4,7 @@ Generado; no editar. Los números son los de las láminas. a>b: a pide o usa b.
 
 ## Código (lámina A-01; archivos/líneas)
 1 raíz 1/33 = Arma dist/plano.mjs: un solo archivo con el script, el editor y el dibujo. Uso: node build.mjs
-2 src 4/600 = Lee el proyecto, detecta servicios, escribe el documento y dibuja las láminas
+2 src 4/601 = Lee el proyecto, detecta servicios, escribe el documento y dibuja las láminas
 3 src/editor 2/1005 = Editor web y visor interactivo
 4 test 1/111 = Pruebas de punta a punta en repositorios temporales
 usa: 3>2

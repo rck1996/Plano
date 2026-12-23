@@ -15,7 +15,7 @@ The map of your project, for people and for AI. Plano reads the code, draws the 
 You need Node 18 or later and a git repository. In your project folder:
 
 ```
-npx github:rck1996/plano install
+npx github:rck1996/Plano install
 ```
 
 If you work in a team, use `install --github`. It adds an action that updates the map on the main branch, even if nobody else installs anything. If your main branch is protected, the action cannot push the change: use `check` in your CI instead.
@@ -81,4 +81,4 @@ It has no dependencies. `npm test` builds `dist/plano.mjs` and runs the tests; `
 
 ## Status
 
-Version 0.1.0, in development. It has no licence yet.
+Version 0.1.0, in development. [MIT](LICENSE) licence.

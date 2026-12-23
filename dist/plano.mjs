@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Plano, https://github.com/rck1996/Plano. Copyright (c) 2026 Erick Beltrán. Licencia MIT.
 // Plano: genera y mantiene el mapa de un proyecto. Un solo archivo, sin dependencias. Node 18 o superior.
 // Todo corre en tu equipo: no usa red ni llama a ninguna IA.
 import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';

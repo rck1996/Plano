@@ -5,7 +5,7 @@
  "proyecto": "plano",
  "piezas": [
   { "id": "raiz", "label": "Raíz del proyecto", "kind": "paso", "info": "Arma dist/plano.mjs: un solo archivo con el script, el editor y el dibujo. Uso: node build.mjs", "ruta": "", "archivos": 1, "lineas": 33 },
-  { "id": "src", "label": "src", "kind": "paso", "info": "", "ruta": "src", "archivos": 4, "lineas": 600 },
+  { "id": "src", "label": "src", "kind": "paso", "info": "", "ruta": "src", "archivos": 4, "lineas": 601 },
   { "id": "src-editor", "label": "src / editor", "kind": "paso", "info": "", "ruta": "src/editor", "archivos": 2, "lineas": 1005 },
   { "id": "test", "label": "test", "kind": "nota", "info": "", "ruta": "test", "archivos": 1, "lineas": 111 }
  ],
@@ -15,7 +15,7 @@
   "src/editor/index.html": { "pieza": "src-editor", "tam": 4998, "lin": 43, "usa": [ "src/blueprint.js", "src/editor/plano.js" ] },
   "src/editor/plano.js": { "pieza": "src-editor", "tam": 64087, "lin": 962 },
   "src/ia.js": { "pieza": "src", "tam": 6752, "lin": 36, "info": "---------- 3c. La gemela de la lámina, para una IA ----------" },
-  "src/plano.mjs": { "pieza": "src", "tam": 53985, "lin": 353, "info": "Plano: genera y mantiene el mapa de un proyecto. Un solo archivo, sin dependencias. Node 18 o superior." },
+  "src/plano.mjs": { "pieza": "src", "tam": 54078, "lin": 354, "info": "Plano, https://github.com/rck1996/Plano. Copyright (c) 2026 Erick Beltrán. Licencia MIT." },
   "src/servicios.js": { "pieza": "src", "tam": 28979, "lin": 142, "info": "---------- 3a. Servicios: qué corre, con qué habla y dónde guarda ----------" },
   "test/plano.test.mjs": { "pieza": "test", "tam": 6557, "lin": 111 }
  }

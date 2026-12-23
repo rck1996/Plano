@@ -43,5 +43,4 @@ src-editor -> src
 - [ ] Unir varios repositorios en una sola lámina
 - [ ] Probar con un repositorio real de Azure Data Factory
 - [ ] Medir una tarea completa de IA con y sin la ficha
-- [ ] Definir la licencia
 - [ ] Publicar en npm

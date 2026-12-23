@@ -15,7 +15,7 @@ El mapa de tu proyecto, para personas y para IA. Plano lee el código, dibuja la
 Necesitas Node 18 o superior y un repositorio git. En la carpeta de tu proyecto:
 
 ```
-npx github:rck1996/plano instalar
+npx github:rck1996/Plano instalar
 ```
 
 Si trabajas en equipo, usa `instalar --github`. Agrega una acción que actualiza el mapa en la rama principal, aunque los demás no instalen nada. Si tu rama principal está protegida, la acción no podrá subir el cambio: usa `revisar` en tu CI.
@@ -87,4 +87,4 @@ No tiene dependencias. `npm test` arma `dist/plano.mjs` y corre las pruebas; `np
 
 ## Estado
 
-Versión 0.1.0, en desarrollo. Todavía no tiene una licencia definida.
+Versión 0.1.0, en desarrollo. Licencia [MIT](LICENSE).
